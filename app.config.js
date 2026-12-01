@@ -2,7 +2,7 @@ export default {
     expo: {
         name: "Everly",
         slug: "everly-mobile",
-        version: "1.2.0",
+        version: "1.3.0",
         orientation: "portrait",
         icon: "./assets/icon.png",
         userInterfaceStyle: "light",
@@ -59,6 +59,7 @@ export default {
                     apiKey: process.env.GOOGLE_MAPS_API_KEY,
                 },
             },
+            blockedPermissions: "android.permission.ACCESS_FINE_LOCATION",
         },
         web: {
             favicon: "./assets/favicon.png",
