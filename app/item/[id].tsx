@@ -18,6 +18,8 @@ import type { Item, PaginatedItems } from "../../src/lib/api/schemas";
 import { withMinDelay } from "../../src/lib/withMinDelay";
 import MapView, { Marker } from "react-native-maps";
 import * as Location from "expo-location";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 
 const formSchema = z.object({
     title: z.string().min(1, "Title is required"),
@@ -41,6 +43,7 @@ function findCachedItem(queryClient: ReturnType<typeof useQueryClient>, itemId: 
 export default function ItemEditScreen() {
     const router = useRouter();
     const queryClient = useQueryClient();
+    const insets = useSafeAreaInsets();
     const { id } = useLocalSearchParams<{ id: string }>();
     const isEditing = id !== "new";
 
@@ -203,12 +206,12 @@ export default function ItemEditScreen() {
                     <Text className="text-lg text-secondary">Cancel</Text>
                 </TouchableOpacity>
                 <Text className="text-xl font-bold text-emphasis">{isEditing ? "Edit item" : "Add item"}</Text>
-                <TouchableOpacity onPress={handleSubmit(onSubmit)} disabled={isSaving || isDeleting}>
-                    {isSaving ? <ActivityIndicator color={colors.accent} /> : <Text className="text-lg font-bold text-accent">Save</Text>}
+                <TouchableOpacity onPress={handleSubmit(onSubmit)} disabled={isSaving || isDeleting} className={`h-9 min-w-[72px] items-center justify-center rounded-full bg-accent px-4 ${isSaving || isDeleting ? "opacity-60" : ""}`}>
+                    {isSaving ? <ActivityIndicator size="small" color={colors.screen} /> : <Text className="text-[15px] font-bold text-screen">Save</Text>}
                 </TouchableOpacity>
             </View>
 
-            <ScrollView className="flex-1 px-4" contentContainerClassName="gap-4 pb-10" keyboardShouldPersistTaps="handled">
+            <ScrollView className="flex-1 px-4" contentContainerClassName="gap-4" contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
                 <TouchableOpacity onPress={pickImage} className="aspect-[2/1] items-center justify-center overflow-hidden rounded-lg border border-dashed border-border bg-elevated">
                     {pickedImage ? <Image source={{ uri: pickedImage.uri }} className="h-full w-full" /> : existingItem?.imageUrl ? <Image source={{ uri: existingItem.imageUrl }} className="h-full w-full" /> : <Text className="text-xs text-muted">TAP TO ADD PHOTO</Text>}
                 </TouchableOpacity>
@@ -246,10 +249,10 @@ export default function ItemEditScreen() {
                         control={control}
                         name="importance"
                         render={({ field: { value, onChange } }) => (
-                            <View className="flex-row gap-2">
+                            <View className="-ml-1.5 flex-row">
                                 {[1, 2, 3, 4, 5].map((n) => (
-                                    <TouchableOpacity key={n} onPress={() => onChange(n)}>
-                                        <Text className={`text-2xl ${n <= value ? "text-accent" : "text-border"}`}>●</Text>
+                                    <TouchableOpacity key={n} onPress={() => onChange(n)} className="h-11 w-11 items-center justify-center" accessibilityRole="button" accessibilityLabel={`Importance ${n} of 5`} accessibilityState={{ selected: n === value }}>
+                                        <Ionicons name={n <= value ? "star" : "star-outline"} size={30} color={n <= value ? colors.accent : colors.textMuted} />
                                     </TouchableOpacity>
                                 ))}
                             </View>

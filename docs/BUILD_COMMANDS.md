@@ -119,6 +119,30 @@ For a release-flavored local build (catches Proguard/minification issues the deb
 npx expo run:android --variant release
 ```
 
+### Dev and Play builds side by side (app variants)
+
+`app.config.js` reads `APP_VARIANT`. With `APP_VARIANT=development` the app is built as a separate app, so it installs **next to** the Play Store build instead of replacing it:
+
+| | Dev variant (local) | Production (EAS / Play) |
+|---|---|---|
+| App name | Everly (Dev) | Everly |
+| Package / bundle ID | `com.alebonatti.everly.dev` | `com.alebonatti.everly` |
+| URL scheme | `everlymobile-dev` | `everlymobile` |
+
+EAS builds never set `APP_VARIANT`, so Play builds are unaffected. Don't put it in `.env`: keep it explicit on the command line, so it can't leak into an `eas build`.
+
+One-time setup (and again whenever `android/` is deleted or regenerated):
+```bash
+APP_VARIANT=development npx expo prebuild --platform android   # no --clean: keeps the debug keystore and its registered SHA-1
+```
+Then day to day:
+```bash
+npm run android:dev    # = APP_VARIANT=development expo run:android --device
+npx expo start         # later sessions, while the dev app is still installed
+```
+
+**Maps:** the Google Maps key's Android restrictions need an entry for `com.alebonatti.everly.dev` with the **debug** SHA-1 (`5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`), otherwise the dev app's map is black.
+
 ### Emulator
 
 No AVD is currently defined on this machine (`emulator -list-avds` returns nothing) — create one in Android Studio → Device Manager before using the emulator path.

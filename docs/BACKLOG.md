@@ -14,7 +14,7 @@ Status legend: 🔴 open · 🟡 in progress · ✅ done
 
 ## Fix
 
-### F1. Map covered by the Android navigation bar — item form 🔴
+### F1. Map covered by the Android navigation bar — item form ✅
 **Release:** 1.4.0
 **Where:** `app/item/[id].tsx` — the `ScrollView`'s `contentContainerClassName="gap-4 pb-10"`.
 **Problem:** the map is the last element on the page, and the fixed `pb-10` bottom padding doesn't account for the system navigation bar. Android draws the app edge-to-edge (mandatory since SDK 54), so on the S25 the back/home/recents bar partly covers the map.
@@ -42,7 +42,7 @@ Status legend: 🔴 open · 🟡 in progress · ✅ done
 
 **Also consider:** putting the map **above** the field, so the keyboard never hides it.
 
-### F3. Search fires a request on every keystroke — items list 🔴
+### F3. Search fires a request on every keystroke — items list 🟡
 **Release:** 1.4.0
 **Where:** `app/index.tsx` — `search` state used directly in the `itemsQuery` key.
 **Problem:** every typed character creates a new query key, which sends an API request. It also flips `isLoading` back to true, so the whole list is replaced by "Loading..." on every keystroke.
@@ -68,15 +68,15 @@ Status legend: 🔴 open · 🟡 in progress · ✅ done
 - Watch out: if any existing description is already longer than the limit, editing that item would fail validation. Check production data before deploying the API change.
 - This touches two repos: deploy the API/web change first, then the mobile release.
 
-### P2. Importance as 5 tappable stars — item form 🔴
+### P2. Importance as 5 tappable stars — item form ✅
 **Release:** 1.4.0
 **Where:** `app/item/[id].tsx` — the `importance` `Controller` (currently `●` text characters at `text-2xl`).
 **Approach:**
 - Replace the dots with `Ionicons` `star` / `star-outline` icons (already used in the app via `@expo/vector-icons`), around 28–32 px, with a 44×44 px tap area per star (`hitSlop` or padding). Filled stars use `colors.accent`.
 - Optional: a label for the current value ("Nice to have" … "Must do").
-- For consistency, consider small read-only stars instead of dots in the list cards (`ImportanceDots` in `app/index.tsx`).
+- Done 2026-12-02 (1.4.0): form stars, plus small read-only stars in the list and grid cards (`ImportanceStars` in `app/index.tsx`).
 
-### P3. Save as a small yellow button — item form 🔴
+### P3. Save as a small yellow button — item form ✅
 **Release:** 1.4.0
 **Where:** `app/item/[id].tsx` — the header's `Save` `TouchableOpacity`.
 **Approach:** a compact pill: `bg-accent`, black text (`text-screen`, as on the "+" button), `rounded-full`, small horizontal padding. While saving, keep the button's size fixed and show the spinner inside it, so the header doesn't jump. Use a dimmed style when disabled.
@@ -91,7 +91,7 @@ Status legend: 🔴 open · 🟡 in progress · ✅ done
 **Where:** `app/index.tsx` — `ItemListCard` and `ItemGridCard`, image branch.
 **Approach:** overlay the same category label used on pictureless cards (`bg-black/70` chip, category-coloured text) on the picture, in the same position. Both card types would then look the same, and the dark chip stays readable on any photo. Worth extracting into one small `CategoryLabel` component, since it would then be used in four places.
 
-### P6. Search: debounce, clear button, spinner — items list 🔴
+### P6. Search: debounce, clear button, spinner — items list 🟡
 **Release:** 1.4.0 (fixes F3)
 **Where:** `app/index.tsx` — search `TextInput` and `itemsQuery`.
 **Approach:**

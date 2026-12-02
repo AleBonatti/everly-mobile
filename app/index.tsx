@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState, useEffect } from "react";
-import { AppState, FlatList, Image, Modal, RefreshControl, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, AppState, FlatList, Image, Modal, RefreshControl, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -9,6 +9,7 @@ import { fetchItems, updateItem } from "../src/lib/api/items";
 import type { Category, Item } from "../src/lib/api/schemas";
 import { useAuth } from "../src/lib/auth/AuthContext";
 import { colors } from "../src/lib/theme";
+import { useDebouncedValue } from "../src/lib/useDebouncedValue";
 
 const CATEGORY_COLOR_TEXT: Record<string, string> = {
     "#ef4444": "text-red-400",
@@ -34,13 +35,11 @@ const SORT_OPTIONS = [
     { value: "importance" as const, label: "Most important" },
 ];
 
-function ImportanceDots({ importance }: { importance: number }) {
+function ImportanceStars({ importance }: { importance: number }) {
     return (
-        <View className="flex-row gap-0.5">
+        <View className="flex-row gap-0.5" accessible accessibilityLabel={`Importance ${importance} of 5`}>
             {[1, 2, 3, 4, 5].map((n) => (
-                <Text key={n} className={n <= importance ? "text-accent" : "text-border"}>
-                    ●
-                </Text>
+                <Ionicons key={n} name={n <= importance ? "star" : "star-outline"} size={12} color={n <= importance ? colors.accent : colors.textMuted} />
             ))}
         </View>
     );
@@ -69,7 +68,7 @@ function ItemListCard({ item, category, onToggleArchive, onPress }: { item: Item
                     </Text>
                 ) : null}
                 <View className="mt-1 flex-row items-center justify-between">
-                    <ImportanceDots importance={item.importance} />
+                    <ImportanceStars importance={item.importance} />
                     <TouchableOpacity onPress={onToggleArchive} hitSlop={8}>
                         <Text className="text-xs text-accent">{item.isArchived ? "Restore" : "Mark done"}</Text>
                     </TouchableOpacity>
@@ -96,7 +95,7 @@ function ItemGridCard({ item, category, onToggleArchive, onPress }: { item: Item
                     {item.title}
                 </Text>
                 <View className="flex-row items-center justify-between">
-                    <ImportanceDots importance={item.importance} />
+                    <ImportanceStars importance={item.importance} />
                     <TouchableOpacity onPress={onToggleArchive} hitSlop={8}>
                         <Text className="text-xs text-accent">{item.isArchived ? "Restore" : "Mark done"}</Text>
                     </TouchableOpacity>
@@ -136,16 +135,23 @@ export default function Index() {
         queryFn: fetchCategories,
     });
 
+    const debouncedSearch = useDebouncedValue(search.trim(), 300);
+
     const itemsQuery = useQuery({
-        queryKey: ["items", selectedCategoryIds, showArchived, sort, search],
+        queryKey: ["items", selectedCategoryIds, showArchived, sort, debouncedSearch],
         queryFn: () =>
             fetchItems({
                 category: selectedCategoryIds.length > 0 ? selectedCategoryIds : undefined,
                 archived: showArchived,
                 sort,
-                q: search.trim() || undefined,
+                q: debouncedSearch || undefined,
             }),
+        // Keep showing the current results while a new search loads, instead of blanking the list.
+        placeholderData: keepPreviousData,
     });
+
+    // Spinner only for search activity: waiting out the debounce, or the search request itself.
+    const isSearching = search.trim().length > 0 && (search.trim() !== debouncedSearch || itemsQuery.isFetching);
 
     async function handlePullToRefresh() {
         setIsUserRefreshing(true);
@@ -213,7 +219,14 @@ export default function Index() {
             <View className="px-4 pb-3">
                 <View className="flex-row items-center gap-2 rounded-full bg-elevated px-4 py-3.5">
                     <Ionicons name="search" size={15} color={colors.textMuted} />
-                    <TextInput value={search} onChangeText={setSearch} placeholder="Search your list..." placeholderTextColor={colors.textMuted} className="flex-1 text-[13px] text-secondary" style={{ paddingVertical: 0, includeFontPadding: false }} />
+                    <TextInput value={search} onChangeText={setSearch} placeholder="Search your list..." placeholderTextColor={colors.textMuted} className="flex-1 text-[13px] text-secondary" style={{ paddingVertical: 0, includeFontPadding: false }} returnKeyType="search" />
+                    {isSearching ? (
+                        <ActivityIndicator size="small" color={colors.textMuted} />
+                    ) : search.length > 0 ? (
+                        <TouchableOpacity onPress={() => setSearch("")} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search">
+                            <Ionicons name="close-circle" size={17} color={colors.textMuted} />
+                        </TouchableOpacity>
+                    ) : null}
                 </View>
             </View>
 
