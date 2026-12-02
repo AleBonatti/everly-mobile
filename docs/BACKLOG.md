@@ -42,7 +42,7 @@ Status legend: 🔴 open · 🟡 in progress · ✅ done
 
 **Also consider:** putting the map **above** the field, so the keyboard never hides it.
 
-### F3. Search fires a request on every keystroke — items list 🟡
+### F3. Search fires a request on every keystroke — items list ✅
 **Release:** 1.4.0
 **Where:** `app/index.tsx` — `search` state used directly in the `itemsQuery` key.
 **Problem:** every typed character creates a new query key, which sends an API request. It also flips `isLoading` back to true, so the whole list is replaced by "Loading..." on every keystroke.
@@ -91,7 +91,7 @@ Status legend: 🔴 open · 🟡 in progress · ✅ done
 **Where:** `app/index.tsx` — `ItemListCard` and `ItemGridCard`, image branch.
 **Approach:** overlay the same category label used on pictureless cards (`bg-black/70` chip, category-coloured text) on the picture, in the same position. Both card types would then look the same, and the dark chip stays readable on any photo. Worth extracting into one small `CategoryLabel` component, since it would then be used in four places.
 
-### P6. Search: debounce, clear button, spinner — items list 🟡
+### P6. Search: debounce, clear button, spinner — items list ✅
 **Release:** 1.4.0 (fixes F3)
 **Where:** `app/index.tsx` — search `TextInput` and `itemsQuery`.
 **Approach:**
