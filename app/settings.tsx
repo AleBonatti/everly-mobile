@@ -129,7 +129,7 @@ export default function SettingsScreen() {
 
                         <View className="gap-1.5">
                             <Text className="text-[13px] font-semibold text-muted">Name</Text>
-                            <FormInput value={name} onChangeText={setName} placeholder="Your name" />
+                            <FormInput value={name} onChangeText={setName} maxLength={100} placeholder="Your name" />
                         </View>
 
                         {nameError ? <Text className="text-xs text-red-400">{nameError}</Text> : null}
@@ -142,17 +142,17 @@ export default function SettingsScreen() {
 
                         <View className="gap-1.5">
                             <Text className="text-[13px] font-semibold text-muted">Current password</Text>
-                            <FormInput value={currentPassword} onChangeText={setCurrentPassword} secureTextEntry autoCapitalize="none" placeholder="••••••••" />
+                            <FormInput value={currentPassword} onChangeText={setCurrentPassword} maxLength={32} secureTextEntry autoCapitalize="none" placeholder="••••••••" />
                         </View>
 
                         <View className="gap-1.5">
                             <Text className="text-[13px] font-semibold text-muted">New password</Text>
-                            <FormInput value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none" placeholder="At least 8 characters" />
+                            <FormInput value={newPassword} onChangeText={setNewPassword} maxLength={32} secureTextEntry autoCapitalize="none" placeholder="At least 8 characters" />
                         </View>
 
                         <View className="gap-1.5">
                             <Text className="text-[13px] font-semibold text-muted">Confirm new password</Text>
-                            <FormInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry autoCapitalize="none" placeholder="Repeat password" />
+                            <FormInput value={confirmPassword} onChangeText={setConfirmPassword} maxLength={32} secureTextEntry autoCapitalize="none" placeholder="Repeat password" />
                         </View>
 
                         {passwordError ? <Text className="text-xs text-red-400">{passwordError}</Text> : null}
@@ -167,7 +167,7 @@ export default function SettingsScreen() {
 
                         <View className="gap-1.5">
                             <Text className="text-[13px] font-semibold text-muted">Password</Text>
-                            <FormInput value={deletePassword} onChangeText={setDeletePassword} secureTextEntry autoCapitalize="none" placeholder="Confirm with your password" />
+                            <FormInput value={deletePassword} onChangeText={setDeletePassword} maxLength={32} secureTextEntry autoCapitalize="none" placeholder="Confirm with your password" />
                         </View>
 
                         {deleteError ? <Text className="text-xs text-red-400">{deleteError}</Text> : null}

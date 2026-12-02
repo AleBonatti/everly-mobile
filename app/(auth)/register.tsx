@@ -50,22 +50,22 @@ export default function RegisterScreen() {
             <View className="w-full max-w-sm gap-[15px]">
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Name</Text>
-                    <FormInput value={name} onChangeText={setName} placeholder="Maya Chen" />
+                    <FormInput value={name} onChangeText={setName} maxLength={100} placeholder="Maya Chen" />
                 </View>
 
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Email</Text>
-                    <FormInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" />
+                    <FormInput value={email} onChangeText={setEmail} maxLength={254} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" />
                 </View>
 
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Password</Text>
-                    <FormInput value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" placeholder="At least 8 characters" />
+                    <FormInput value={password} onChangeText={setPassword} maxLength={32} secureTextEntry autoCapitalize="none" placeholder="At least 8 characters" />
                 </View>
 
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Confirm password</Text>
-                    <FormInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry autoCapitalize="none" placeholder="Repeat password" />
+                    <FormInput value={confirmPassword} onChangeText={setConfirmPassword} maxLength={32} secureTextEntry autoCapitalize="none" placeholder="Repeat password" />
                 </View>
 
                 {error ? <Text className="text-sm text-red-400">{error}</Text> : null}

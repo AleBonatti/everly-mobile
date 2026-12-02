@@ -3,20 +3,20 @@ import { z } from "zod";
 // Auth
 
 export const registerInputSchema = z.object({
-    name: z.string().min(1, "Name is required"),
-    email: z.email().toLowerCase(),
-    password: z.string().min(8, "Password must be at least 8 characters"),
+    name: z.string().min(1, "Name is required").max(100),
+    email: z.email().max(254).toLowerCase(),
+    password: z.string().min(8, "Password must be at least 8 characters").max(32),
 });
 export type RegisterInput = z.infer<typeof registerInputSchema>;
 
 export const loginInputSchema = z.object({
-    email: z.email().toLowerCase(),
-    password: z.string().min(1, "Password is required"),
+    email: z.email().max(254).toLowerCase(),
+    password: z.string().min(1, "Password is required").max(32),
 });
 export type LoginInput = z.infer<typeof loginInputSchema>;
 
 export const forgotPasswordInputSchema = z.object({
-    email: z.email().toLowerCase(),
+    email: z.email().max(254).toLowerCase(),
 });
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordInputSchema>;
 
@@ -38,18 +38,18 @@ export const authUserSchema = z.object({
 export type AuthUser = z.infer<typeof authUserSchema>;
 
 export const updateProfileInputSchema = z.object({
-    name: z.string().min(1, "Name is required"),
+    name: z.string().min(1, "Name is required").max(100),
 });
 export type UpdateProfileInput = z.infer<typeof updateProfileInputSchema>;
 
 export const changePasswordInputSchema = z.object({
-    currentPassword: z.string().min(1, "Current password is required"),
-    password: z.string().min(8, "Password must be at least 8 characters"),
+    currentPassword: z.string().min(1, "Current password is required").max(32),
+    password: z.string().min(8, "Password must be at least 8 characters").max(32),
 });
 export type ChangePasswordInput = z.infer<typeof changePasswordInputSchema>;
 
 export const deleteAccountInputSchema = z.object({
-    password: z.string().min(1, "Password is required"),
+    password: z.string().min(1, "Password is required").max(32),
 });
 export type DeleteAccountInput = z.infer<typeof deleteAccountInputSchema>;
 
@@ -69,7 +69,7 @@ export const categorySchema = z.object({
 export type Category = z.infer<typeof categorySchema>;
 
 export const createCategoryInputSchema = z.object({
-    name: z.string().min(1, "Name is required"),
+    name: z.string().min(1, "Name is required").max(50),
     color: categoryColorSchema,
 });
 export type CreateCategoryInput = z.infer<typeof createCategoryInputSchema>;
@@ -81,13 +81,13 @@ export type UpdateCategoryInput = z.infer<typeof updateCategoryInputSchema>;
 
 export const createItemInputSchema = z.object({
     categoryId: z.uuid(),
-    title: z.string().min(1, "Title is required"),
-    description: z.string().optional(),
-    notes: z.string().optional(),
+    title: z.string().min(1, "Title is required").max(100),
+    description: z.string().max(280).optional(),
+    notes: z.string().max(2000).optional(),
     imageUrl: z.url().optional(),
     latitude: z.number().min(-90).max(90).optional(),
     longitude: z.number().min(-180).max(180).optional(),
-    locationLabel: z.string().optional(),
+    locationLabel: z.string().max(500).optional(),
     importance: z.number().int().min(1).max(5).optional(),
 });
 export type CreateItemInput = z.infer<typeof createItemInputSchema>;

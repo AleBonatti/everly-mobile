@@ -14,7 +14,7 @@ import { colors } from "../../src/lib/theme";
 import { CategoryChip } from "../../src/components/CategoryChip";
 
 const formSchema = z.object({
-    name: z.string().min(1, "Name is required"),
+    name: z.string().min(1, "Name is required").max(50),
     color: z.enum(CATEGORY_COLORS),
 });
 
@@ -110,7 +110,7 @@ export default function CategoryEditScreen() {
             <ScrollView className="flex-1 px-4" contentContainerClassName="gap-4 pb-10">
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Name</Text>
-                    <Controller control={control} name="name" render={({ field: { value, onChange } }) => <FormInput value={value} onChangeText={onChange} placeholder="e.g. Restaurants" />} />
+                    <Controller control={control} name="name" render={({ field: { value, onChange } }) => <FormInput value={value} onChangeText={onChange} placeholder="e.g. Restaurants" maxLength={50} />} />
                     {errors.name ? <Text className="text-xs text-red-400">{errors.name.message}</Text> : null}
                 </View>
 

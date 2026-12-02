@@ -22,11 +22,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 
 const formSchema = z.object({
-    title: z.string().min(1, "Title is required"),
-    description: z.string().optional(),
+    title: z.string().min(1, "Title is required").max(100),
+    description: z.string().max(280).optional(),
     categoryId: z.string().min(1, "Pick a category"),
     importance: z.number().int().min(1).max(5),
-    address: z.string().optional(),
+    address: z.string().max(500).optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -218,13 +218,30 @@ export default function ItemEditScreen() {
 
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Title</Text>
-                    <Controller control={control} name="title" render={({ field: { value, onChange } }) => <FormInput value={value} onChangeText={onChange} placeholder="e.g. Try the tasting menu at Lumen" />} />
+                    <Controller control={control} name="title" render={({ field: { value, onChange } }) => <FormInput value={value} onChangeText={onChange} placeholder="e.g. Try the tasting menu at Lumen" maxLength={100} />} />
                     {errors.title ? <Text className="text-xs text-red-400">{errors.title.message}</Text> : null}
                 </View>
 
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Description</Text>
-                    <Controller control={control} name="description" render={({ field: { value, onChange } }) => <FormInput value={value} onChangeText={onChange} placeholder="Why is this worth doing?" multiline numberOfLines={3} />} />
+                    <Controller
+                        control={control}
+                        name="description"
+                        render={({ field: { value, onChange } }) => {
+                            const length = value?.length ?? 0;
+                            const isNearLimit = length >= 280 - 20;
+                            return (
+                                <>
+                                    {/* Fixed ~3-line height: the form doesn't grow while typing; longer text scrolls inside. */}
+                                    <FormInput value={value} onChangeText={onChange} placeholder="Why is this worth doing?" multiline maxLength={280} textAlignVertical="top" style={{ height: 88 }} />
+                                    <Text className={`self-end text-[11px] ${isNearLimit ? "text-accent" : "text-muted"}`}>
+                                        {length}/{280}
+                                    </Text>
+                                </>
+                            );
+                        }}
+                    />
+                    {errors.description ? <Text className="text-xs text-red-400">{errors.description.message}</Text> : null}
                 </View>
 
                 <View className="gap-2">
@@ -277,6 +294,7 @@ export default function ItemEditScreen() {
                                     }
                                 }}
                                 placeholder="e.g. Kyoto, Japan"
+                                maxLength={500}
                             />
                         )}
                     />

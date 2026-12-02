@@ -39,7 +39,7 @@ function ItemListCard({ item, category, onToggleArchive, onPress }: { item: Item
                 {item.imageUrl ? (
                     <Image source={{ uri: item.imageUrl }} className="h-full w-full" />
                 ) : (
-                    <View className="h-full w-full items-center justify-center pb-6" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
+                    <View className="h-full w-full items-center justify-center pt-6" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
                         <Ionicons name="image-outline" size={28} color={placeholderIconColor(category)} />
                     </View>
                 )}
@@ -73,7 +73,7 @@ function ItemGridCard({ item, category, onToggleArchive, onPress }: { item: Item
                 {item.imageUrl ? (
                     <Image source={{ uri: item.imageUrl }} className="h-full w-full" />
                 ) : (
-                    <View className="h-full w-full items-center justify-center pb-8" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
+                    <View className="h-full w-full items-center justify-center pt-8" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
                         <Ionicons name="image-outline" size={40} color={placeholderIconColor(category)} />
                     </View>
                 )}
@@ -208,7 +208,7 @@ export default function Index() {
             <View className="px-4 pb-3">
                 <View className="flex-row items-center gap-2 rounded-full bg-elevated px-4 py-3.5">
                     <Ionicons name="search" size={15} color={colors.textMuted} />
-                    <TextInput value={search} onChangeText={setSearch} placeholder="Search your list..." placeholderTextColor={colors.textMuted} className="flex-1 text-[13px] text-secondary" style={{ paddingVertical: 0, includeFontPadding: false }} returnKeyType="search" />
+                    <TextInput value={search} onChangeText={setSearch} placeholder="Search your list..." placeholderTextColor={colors.textMuted} className="flex-1 text-[13px] text-secondary" style={{ paddingVertical: 0, includeFontPadding: false }} returnKeyType="search" maxLength={100} />
                     {isSearching ? (
                         <ActivityIndicator size="small" color={colors.textMuted} />
                     ) : search.length > 0 ? (

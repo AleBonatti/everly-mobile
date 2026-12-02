@@ -44,7 +44,7 @@ export default function LoginScreen() {
             <View className="w-full max-w-sm gap-[15px]">
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Email</Text>
-                    <FormInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" />
+                    <FormInput value={email} onChangeText={setEmail} maxLength={254} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" />
                 </View>
 
                 <View className="gap-1.5">
@@ -54,7 +54,7 @@ export default function LoginScreen() {
                             <Text className="text-sm text-accent">Forgot password?</Text>
                         </Link>
                     </View>
-                    <FormInput value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" placeholder="••••••••" />
+                    <FormInput value={password} onChangeText={setPassword} maxLength={32} secureTextEntry autoCapitalize="none" placeholder="••••••••" />
                 </View>
 
                 {error ? <Text className="text-sm text-red-400">{error}</Text> : null}

@@ -28,11 +28,11 @@ type CategoryLabelProps = {
     variant: "list" | "grid";
 };
 
-/** Dark chip with the category name, laid over the bottom of a card's picture or placeholder. */
+/** Dark chip with the category name, laid over the top of a card's picture or placeholder. */
 export function CategoryLabel({ name, color, variant }: CategoryLabelProps) {
     const isGrid = variant === "grid";
     return (
-        <View className={`absolute rounded bg-black/70 py-1 ${isGrid ? "bottom-1.5 left-1.5 right-1.5" : "bottom-1 left-1 right-1"}`}>
+        <View className={`absolute rounded bg-black/70 py-1 ${isGrid ? "left-1.5 right-1.5 top-1.5" : "left-1 right-1 top-1"}`}>
             <Text numberOfLines={1} className={`text-center text-xs ${isGrid ? "font-semibold uppercase tracking-wide" : "lowercase"} ${categoryTextClass(color ?? "")}`}>
                 {name ?? "Uncategorized"}
             </Text>
