@@ -114,8 +114,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
             const me = await apiFetch<AuthUser>("/auth/me");
             setUser(me);
-        } catch {
-            // Ignore — the caller (e.g. a manual refresh button) can decide how to handle failure.
+        } catch (error) {
+            // 401: the token is no longer accepted (e.g. the account was deleted), so end the session locally,
+            // same as restoreSession does at startup. Other errors (offline, server down) are ignored.
+            if (error instanceof ApiError && error.status === 401) {
+                await clearToken();
+                setUser(null);
+            }
         }
     }
 
