@@ -81,12 +81,12 @@ Status legend: 🔴 open · 🟡 in progress · ✅ done
 **Where:** `app/item/[id].tsx` — the header's `Save` `TouchableOpacity`.
 **Approach:** a compact pill: `bg-accent`, black text (`text-screen`, as on the "+" button), `rounded-full`, small horizontal padding. While saving, keep the button's size fixed and show the spinner inside it, so the header doesn't jump. Use a dimmed style when disabled.
 
-### P4. Placeholder icon for items without a picture — items list 🔴
+### P4. Placeholder icon for items without a picture — items list 🟡
 **Release:** 1.4.0
 **Where:** `app/index.tsx` — `ItemListCard` and `ItemGridCard`, no-image branch.
 **Approach:** keep the category-tinted background and label, and add a centred generic icon (e.g. Ionicons `image-outline`) in the category's colour at reduced opacity. Category-specific icons are idea I1.
 
-### P5. Show the category on items with a picture — items list 🔴
+### P5. Show the category on items with a picture — items list 🟡
 **Release:** 1.4.0
 **Where:** `app/index.tsx` — `ItemListCard` and `ItemGridCard`, image branch.
 **Approach:** overlay the same category label used on pictureless cards (`bg-black/70` chip, category-coloured text) on the picture, in the same position. Both card types would then look the same, and the dark chip stays readable on any photo. Worth extracting into one small `CategoryLabel` component, since it would then be used in four places.

@@ -10,24 +10,11 @@ import type { Category, Item } from "../src/lib/api/schemas";
 import { useAuth } from "../src/lib/auth/AuthContext";
 import { colors } from "../src/lib/theme";
 import { useDebouncedValue } from "../src/lib/useDebouncedValue";
+import { CategoryLabel, categoryBgTint } from "../src/components/CategoryLabel";
 
-const CATEGORY_COLOR_TEXT: Record<string, string> = {
-    "#ef4444": "text-red-400",
-    "#f97316": "text-orange-400",
-    "#f59e0b": "text-amber-400",
-    "#22c55e": "text-green-400",
-    "#14b8a6": "text-teal-400",
-    "#3b82f6": "text-blue-400",
-    "#a855f7": "text-purple-400",
-    "#ec4899": "text-pink-400",
-};
-
-function categoryTextClass(color: string): string {
-    return CATEGORY_COLOR_TEXT[color] ?? "text-neutral-400";
-}
-
-function categoryBgTint(color: string): string {
-    return color ? `${color}33` : "transparent";
+/** Category colour at ~60% opacity for the no-picture placeholder icon; muted grey without a category. */
+function placeholderIconColor(category: Category | undefined): string {
+    return category?.color ? `${category.color}99` : colors.textMuted;
 }
 
 const SORT_OPTIONS = [
@@ -48,15 +35,16 @@ function ImportanceStars({ importance }: { importance: number }) {
 function ItemListCard({ item, category, onToggleArchive, onPress }: { item: Item; category: Category | undefined; onToggleArchive: () => void; onPress: () => void }) {
     return (
         <TouchableOpacity onPress={onPress} className="flex-row gap-3 rounded-xl border border-border bg-elevated p-2.5">
-            {item.imageUrl ? (
-                <Image source={{ uri: item.imageUrl }} className="h-24 w-24 rounded-lg" />
-            ) : (
-                <View className="h-24 w-24 rounded-lg overflow-hidden" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
-                    <View className="absolute bottom-1 left-1 right-1 rounded bg-black/70 py-1">
-                        <Text className={`text-center text-xs lowercase ${categoryTextClass(category?.color ?? "")}`}>{category?.name ?? "Uncategorized"}</Text>
+            <View className="h-24 w-24 overflow-hidden rounded-lg">
+                {item.imageUrl ? (
+                    <Image source={{ uri: item.imageUrl }} className="h-full w-full" />
+                ) : (
+                    <View className="h-full w-full items-center justify-center pb-6" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
+                        <Ionicons name="image-outline" size={28} color={placeholderIconColor(category)} />
                     </View>
-                </View>
-            )}
+                )}
+                <CategoryLabel name={category?.name} color={category?.color} variant="list" />
+            </View>
 
             <View className="flex-1 justify-center gap-1">
                 <Text numberOfLines={1} className="text-base font-medium text-emphasis">
@@ -81,15 +69,16 @@ function ItemListCard({ item, category, onToggleArchive, onPress }: { item: Item
 function ItemGridCard({ item, category, onToggleArchive, onPress }: { item: Item; category: Category | undefined; onToggleArchive: () => void; onPress: () => void }) {
     return (
         <TouchableOpacity onPress={onPress} className="flex-1 overflow-hidden rounded-xl border border-border bg-elevated">
-            {item.imageUrl ? (
-                <Image source={{ uri: item.imageUrl }} className="aspect-square w-full" />
-            ) : (
-                <View className="aspect-square w-full" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
-                    <View className="absolute bottom-1.5 left-1.5 right-1.5 rounded bg-black/70 py-1">
-                        <Text className={`text-center text-xs font-semibold uppercase tracking-wide ${categoryTextClass(category?.color ?? "")}`}>{category?.name ?? "Uncategorized"}</Text>
+            <View className="aspect-square w-full">
+                {item.imageUrl ? (
+                    <Image source={{ uri: item.imageUrl }} className="h-full w-full" />
+                ) : (
+                    <View className="h-full w-full items-center justify-center pb-8" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
+                        <Ionicons name="image-outline" size={40} color={placeholderIconColor(category)} />
                     </View>
-                </View>
-            )}
+                )}
+                <CategoryLabel name={category?.name} color={category?.color} variant="grid" />
+            </View>
             <View className="gap-1 p-2.5">
                 <Text numberOfLines={1} className="text-sm font-semibold text-emphasis">
                     {item.title}
