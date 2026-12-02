@@ -1,0 +1,160 @@
+# Everly Mobile — Backlog
+
+Running list of upcoming work. Move items between sections as they get scheduled, and mark them done (with the date and release) rather than deleting them, so the history stays readable.
+
+- **Fix**: something broken or clearly wrong in the current app.
+- **Planned**: agreed improvements, scheduled for an upcoming release.
+- **Ideas**: wanted, but not scheduled yet.
+
+Related docs: `docs/POST_MVP.md` (earlier feature groups A–H, all done), `docs/DEVICE_TESTING_BUGS.md` (real-device bug log), `docs/INFRA_MIGRATION.md` (hosting plan).
+
+Status legend: 🔴 open · 🟡 in progress · ✅ done
+
+---
+
+## Fix
+
+### F1. Map covered by the Android navigation bar — item form 🔴
+**Release:** 1.4.0
+**Where:** `app/item/[id].tsx` — the `ScrollView`'s `contentContainerClassName="gap-4 pb-10"`.
+**Problem:** the map is the last element on the page, and the fixed `pb-10` bottom padding doesn't account for the system navigation bar. Android draws the app edge-to-edge (mandatory since SDK 54), so on the S25 the back/home/recents bar partly covers the map.
+**Approach:** add the bottom safe-area inset to the scroll content's bottom padding — the same `useSafeAreaInsets()` pattern the items list already uses (`app/index.tsx`, `paddingBottom: 80 + insets.bottom`).
+
+### F2. Location field is confusing — item form 🔴
+**Release:** 1.4.0
+**Where:** `app/item/[id].tsx` — the `address` field and the `MapView` under it; `src/lib/api/geocoding.ts`.
+**Problems:**
+- Tapping the field opens the keyboard, which covers the map, so you can't see what the field does.
+- Typing does nothing: the geocode only runs on the keyboard's submit key (`onSubmitEditing`). Dismissing the keyboard any other way silently skips it (already noted as an open re-check in `DEVICE_TESTING_BUGS.md` #3).
+- No feedback while searching, and nothing happens when there's no match.
+
+**How other apps do it:** most apps (Google Maps, Airbnb, booking apps) show **suggestions while you type**, then move the pin when you pick one.
+
+**Constraint:** geocoding uses OpenStreetMap's public Nominatim server, whose usage policy **doesn't allow autocomplete** (search-as-you-type) and limits clients to about 1 request per second. Check the current policy at https://operations.osmfoundation.org/policies/nominatim/ before changing anything. So true type-ahead needs a different provider (see idea I3).
+
+**Proposed solution for 1.4.0 (works within Nominatim's rules):**
+1. Add a **search button** (magnifier icon) inside the field, so it's obvious a search is involved, and keep the keyboard's submit key as a second way to trigger it.
+2. Also run the search **when the field loses focus**, if the text changed.
+3. On search: dismiss the keyboard, show a small spinner in the field, then **scroll the map into view** with the pin placed.
+4. Show up to ~5 matches in a small list under the field when the query is ambiguous (e.g. "Springfield"), using Nominatim's `limit` parameter. Tapping one sets the pin.
+5. "No place found" message when there are no results.
+6. Helper text under the field: "Search an address, or tap the map to drop a pin".
+
+**Also consider:** putting the map **above** the field, so the keyboard never hides it.
+
+### F3. Search fires a request on every keystroke — items list 🔴
+**Release:** 1.4.0
+**Where:** `app/index.tsx` — `search` state used directly in the `itemsQuery` key.
+**Problem:** every typed character creates a new query key, which sends an API request. It also flips `isLoading` back to true, so the whole list is replaced by "Loading..." on every keystroke.
+**Approach:** see P6. The fix and the polish belong together.
+
+---
+
+## Planned
+
+### P1. Description as a short textarea with a length limit — item form 🔴
+**Release:** 1.4.0
+**Where:** `app/item/[id].tsx`, `src/components/FormInput.tsx`; API and web in the `everly` repo.
+**Findings:** the database column is `text` (`apps/api/src/db/schema.ts`), which has **no size limit**. The shared validation (`packages/shared/src/items.ts`) is `z.string().optional()`, with no maximum either. So there's no existing limit to match: you need to choose one.
+**Approach:**
+- Pick a limit, e.g. **280 characters**: enough for "why is this worth doing", and it fits 2–3 lines on the list card.
+- Enforce it everywhere:
+  - `packages/shared` (`.max(280)`), so the API and web reject longer text;
+  - the mobile form schema, which is hand-copied, not imported (see `PLANNING.md` §2);
+  - `maxLength` on the input.
+
+  The database column can stay `text`.
+- Render it as a multiline input with a **fixed height of about 3 lines** (`multiline`, `textAlignVertical="top"`, a set height) plus a small `123/280` counter.
+- Watch out: if any existing description is already longer than the limit, editing that item would fail validation. Check production data before deploying the API change.
+- This touches two repos: deploy the API/web change first, then the mobile release.
+
+### P2. Importance as 5 tappable stars — item form 🔴
+**Release:** 1.4.0
+**Where:** `app/item/[id].tsx` — the `importance` `Controller` (currently `●` text characters at `text-2xl`).
+**Approach:**
+- Replace the dots with `Ionicons` `star` / `star-outline` icons (already used in the app via `@expo/vector-icons`), around 28–32 px, with a 44×44 px tap area per star (`hitSlop` or padding). Filled stars use `colors.accent`.
+- Optional: a label for the current value ("Nice to have" … "Must do").
+- For consistency, consider small read-only stars instead of dots in the list cards (`ImportanceDots` in `app/index.tsx`).
+
+### P3. Save as a small yellow button — item form 🔴
+**Release:** 1.4.0
+**Where:** `app/item/[id].tsx` — the header's `Save` `TouchableOpacity`.
+**Approach:** a compact pill: `bg-accent`, black text (`text-screen`, as on the "+" button), `rounded-full`, small horizontal padding. While saving, keep the button's size fixed and show the spinner inside it, so the header doesn't jump. Use a dimmed style when disabled.
+
+### P4. Placeholder icon for items without a picture — items list 🔴
+**Release:** 1.4.0
+**Where:** `app/index.tsx` — `ItemListCard` and `ItemGridCard`, no-image branch.
+**Approach:** keep the category-tinted background and label, and add a centred generic icon (e.g. Ionicons `image-outline`) in the category's colour at reduced opacity. Category-specific icons are idea I1.
+
+### P5. Show the category on items with a picture — items list 🔴
+**Release:** 1.4.0
+**Where:** `app/index.tsx` — `ItemListCard` and `ItemGridCard`, image branch.
+**Approach:** overlay the same category label used on pictureless cards (`bg-black/70` chip, category-coloured text) on the picture, in the same position. Both card types would then look the same, and the dark chip stays readable on any photo. Worth extracting into one small `CategoryLabel` component, since it would then be used in four places.
+
+### P6. Search: debounce, clear button, spinner — items list 🔴
+**Release:** 1.4.0 (fixes F3)
+**Where:** `app/index.tsx` — search `TextInput` and `itemsQuery`.
+**Approach:**
+- **Debounce:** keep `search` for the input, and use a separate debounced value (~300 ms, via a small `useDebouncedValue` hook in `src/lib/`) in the query key.
+- **Keep the list visible while refetching:** TanStack Query's `placeholderData: keepPreviousData`, so a new search doesn't blank the list to "Loading...".
+- **Spinner:** a small `ActivityIndicator` at the right of the field while waiting for the debounce (`search !== debouncedSearch`) or while the query is fetching (`isFetching`).
+- **Clear button:** an `Ionicons` `close-circle` at the right when `search` isn't empty. It sets `search` to `""`. The spinner replaces it while loading.
+
+### P7. Hosting: remove free-tier sleeps 🔴
+**Release:** before the Play production launch.
+See `docs/INFRA_MIGRATION.md` for the analysis and the step-by-step plan. In short:
+- the Render API is already on a paid plan (confirmed 2026-12-02), so it doesn't sleep;
+- the remaining risk is Supabase pausing after a week without activity;
+- Vercel doesn't sleep.
+
+### P8. Remove Android permissions Everly doesn't need 🔴
+**Release:** 1.4.0 or later.
+Build 4/5 also request `SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `USE_BIOMETRIC` / `USE_FINGERPRINT`, probably added by libraries. Block the ones you've confirmed aren't needed via `android.blockedPermissions` in `app.config.js` (same mechanism as `ACCESS_FINE_LOCATION` in 1.3.0), then test login, photos and maps from a Play install.
+
+### P9. Welcome screen before login/registration 🔴
+**Release:** 1.4.0
+**Why:** a new user (or tester) lands straight on the login form with no idea what the app is. The web app has an intro page; mobile has nothing.
+**Approach:**
+- New screen in the auth group, e.g. `app/(auth)/welcome.tsx`, as the landing screen for logged-out users. In `app/_layout.tsx`, the redirect for `!user` points to it instead of `/login`. Login and register get a back arrow to it.
+- Content:
+  - logo;
+  - the web intro copy (`everly/apps/web/src/pages/IntroPage.tsx`: "…the movie you wanted to watch, the new restaurant downtown you meant to try, a place you'd love to visit… Everly helps you hold onto all those little 'I should do that' moments, so they don't get lost.");
+  - optionally 3 small icon + text rows (Save it · Sort it · Map it);
+  - a yellow **Create account** button and a **Log in** link.
+- Shown every time someone is logged out, not only on first launch: no "seen intro" flag to store.
+
+### P10. Empty list with a clear first action — items list 🔴
+**Release:** 1.4.0
+**Where:** `app/index.tsx` — `ListEmptyComponent`.
+**Approach:** keep the current text, and add an **Add your first item** button that opens `/item/new`. Only show it for a truly empty list, not when filters or search return no results. For those, show something like "No items match your filters" with a way to clear them.
+
+---
+
+## Ideas
+
+### I6. Onboarding carousel
+2–4 swipeable intro cards on first launch (one benefit each, Skip button), stored as "seen" on the device. Only worth it if testers still find the app unclear after P9 and P10.
+
+
+### I1. Category-specific icons
+Each category gets its own icon (e.g. fork & knife for restaurants, plane for travel), shown in place of P4's generic icon. Needs:
+- an `icon` column on `categories` (DB migration);
+- API and shared-schema changes;
+- an icon picker in the category screens (web and mobile).
+
+Alternative without schema changes: map well-known default category names to icons on the client, falling back to the generic icon.
+
+### I2. Over-the-air updates (EAS Update)
+Ship JavaScript-only fixes without a store release. Not used during the closed test, where visible Play updates are better.
+
+### I3. Real location autocomplete
+Type-ahead suggestions (see F2) need a geocoding provider that allows autocomplete:
+- **Photon**: OpenStreetMap-based, built for autocomplete, has a public instance with fair-use limits;
+- Google Places Autocomplete (billed per request);
+- Mapbox.
+
+### I4. iOS release
+Blocked on Apple Developer Program enrollment. TestFlight first, then the App Store.
+
+### I5. Move the API to AWS
+Discussed and deferred in `PLANNING.md` §5 as a separate learning project (App Runner / ECS Fargate / EC2).
