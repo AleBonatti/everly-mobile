@@ -48,11 +48,26 @@ Status legend: 🔴 open · 🟡 in progress · ✅ done
 **Problem:** every typed character creates a new query key, which sends an API request. It also flips `isLoading` back to true, so the whole list is replaced by "Loading..." on every keystroke.
 **Approach:** see P6. The fix and the polish belong together.
 
+### F4. App hangs when the API can't be reached 🔴
+**Release:** 1.4.0
+**Where:** `src/lib/api/client.ts`, `app/_layout.tsx`, `src/lib/auth/AuthContext.tsx`.
+**Problem:**
+- `apiFetch` has no timeout, so if the server never answers, a request waits forever.
+- At startup `app/_layout.tsx` renders nothing (`return null`) while restoring the session, so a slow or unreachable server looks like a frozen splash screen.
+- A network failure during the startup session check silently sends the user to the login screen, even though their session may still be valid.
+
+**Approach:**
+1. 15-second timeout on every API call (`AbortController`), failing with the existing `NetworkError`.
+2. Visible loading screen during the startup check (logo + small spinner) instead of `return null`.
+3. "Can't reach Everly" screen with a **Try again** button when the startup check fails because of the network (not a 401).
+
+Dev-only note: a dev build stuck on the splash screen means Metro is unreachable (port 8081 not forwarded), which can't be handled in app code. See `docs/BUILD_COMMANDS.md` → "Phone over USB: port forwarding".
+
 ---
 
 ## Planned
 
-### P1. Description as a short textarea with a length limit — item form 🟡
+### P1. Description as a short textarea with a length limit — item form ✅
 **Release:** 1.4.0
 **Where:** `app/item/[id].tsx`, `src/components/FormInput.tsx`; API and web in the `everly` repo.
 **Findings:** the database column is `text` (`apps/api/src/db/schema.ts`), which has **no size limit**. The shared validation (`packages/shared/src/items.ts`) is `z.string().optional()`, with no maximum either. So there's no existing limit to match: you need to choose one.
@@ -127,6 +142,26 @@ Build 4/5 also request `SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGRO
 **Release:** 1.4.0
 **Where:** `app/index.tsx` — `ListEmptyComponent`.
 **Approach:** keep the current text, and add an **Add your first item** button that opens `/item/new`. Only show it for a truly empty list, not when filters or search return no results. For those, show something like "No items match your filters" with a way to clear them.
+
+### P11. Show "category name already exists" on the category screen 🔴
+**Release:** 1.4.0, after `everly`'s `feature/render-db` is deployed.
+**Where:** `app/category/[id].tsx`.
+**Why:** the API will reject a duplicate category name (case-insensitive) with **409 "A category with this name already exists"**, enforced by a unique index in the new DB schema. The mobile screen should show that message instead of a generic error.
+
+### P12. Database move to Render + images to AWS S3 🟡
+**Repo:** `everly`, branch `feature/render-db` (pushed, **don't merge** until the cutover: merging runs the new migration against Supabase and fails).
+**Done (2026-12-02):**
+- new DB schema (`varchar` lengths, CHECKs, case-insensitive unique email and category name, FK indexes);
+- migration history replaced by a single `0000_init.sql`;
+- API returns 409 for duplicate category names;
+- local DBs reset, 28/28 tests passing.
+
+**Next:**
+1. ✅ (2026-12-03) Image storage: AWS S3 (`eu-north-1`), buckets `everlylist-images` + `everlylist-images-dev` (public read via bucket policy), IAM user `everly-api` limited to those buckets; API storage in `apps/api/src/lib/storage.ts`, env vars `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`. Upload verified on the dev bucket. Cloudflare R2 was tried first and dropped: a production public URL needs the domain's DNS on Cloudflare (everlylist.com DNS and email stay on Hostinger).
+2. Run the pre-cutover data check query on Supabase (duplicates, colours, importance, coordinates: all must be 0).
+3. Cutover session: migrate the empty Render DB → data-only copy from Supabase → copy images to S3 and rewrite `image_url` → switch `DATABASE_URL` (Render) and `PRODUCTION_DATABASE_URL` (GitHub) → merge → smoke test.
+
+See `docs/INFRA_MIGRATION.md`.
 
 ---
 

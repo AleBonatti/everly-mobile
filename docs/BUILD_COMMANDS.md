@@ -138,8 +138,23 @@ APP_VARIANT=development npx expo prebuild --platform android   # no --clean: kee
 Then day to day:
 ```bash
 npm run android:dev    # = APP_VARIANT=development expo run:android --device
-npx expo start         # later sessions, while the dev app is still installed
+npm run dev:phone      # later sessions, while the dev app is still installed (see below)
 ```
+
+### Phone over USB: port forwarding (`adb reverse`)
+
+The dev app on the phone reaches two programs on the Mac through `localhost`, which on the phone means the phone itself. `adb reverse` forwards a phone port to the same Mac port over the USB cable:
+
+| Port | Program on the Mac | Symptom when the forward is missing |
+|---|---|---|
+| 8081 | Metro (`expo start`) | app stuck on the **splash screen**: its code never loads |
+| 3000 | local API (`everly/apps/api`, `npm run dev`) | app loads but hangs on the loader / can't log in |
+
+Forwards are **not permanent**: they're cleared when the cable is unplugged, the phone or Mac restarts, or adb restarts. So start every session with:
+```bash
+npm run dev:phone      # = adb reverse tcp:8081 tcp:8081 && adb reverse tcp:3000 tcp:3000 && expo start
+```
+Quick check when something's stuck: `adb reverse --list` must show both `tcp:8081` and `tcp:3000`. (`npm run android:dev` sets up 8081 by itself, but not 3000.)
 
 **Maps:** the Google Maps key's Android restrictions need an entry for `com.alebonatti.everly.dev` with the **debug** SHA-1 (`5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25`), otherwise the dev app's map is black.
 

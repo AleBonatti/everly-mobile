@@ -78,12 +78,15 @@ Only worth doing if you specifically want fewer providers, or the learning exper
 8. Keep the Supabase database for a week as a fallback, then delete it.
 
 **3b. Image storage** (has to go with 3a)
-- **Option A, Cloudflare R2 (recommended if you move):** S3-compatible and doesn't pause.
-- **Option B, a Render persistent disk:** everything stays on Render, but files live on one instance's disk and are served by the API.
+**Decision (2026-12-03): AWS S3**, region `eu-north-1`, buckets `everlylist-images` (prod) and `everlylist-images-dev` (local), public read via bucket policy, API writes with the least-privilege IAM user `everly-api`. Cost at current scale: a few cents a month (set an AWS Budgets alert).
+
+Rejected:
+- **Cloudflare R2:** its production public URL needs a custom domain whose DNS is on Cloudflare. `everlylist.com` DNS and email stay on Hostinger, and the `r2.dev` URL is rate-limited and dev-only.
+- **Render persistent disk:** ~$0.25/GB/month, single instance, files served by the API, downtime on deploys.
 
 Either way:
 - **Code changes:**
-  - replace `apps/api/src/lib/supabase.ts` with an S3 client (or disk access);
+  - ✅ `apps/api/src/lib/supabase.ts` replaced by `apps/api/src/lib/storage.ts` (S3 client);
   - update the upload and delete logic in `apps/api/src/routes/items.ts` (upload, replace and delete paths);
   - update the image cleanup on account deletion in `apps/api/src/routes/auth.ts`.
 - **Existing images:** copy every file from the Supabase bucket to the new store, then **rewrite `items.image_url`**. The column stores full Supabase public URLs, so an SQL `replace()` of the URL prefix works.
@@ -108,7 +111,7 @@ Either way:
 |---|---|
 | Today (all free) | $0, with sleeps and pauses |
 | After Phases 1–2 (recommended) | ~$7 |
-| Full consolidation (Phase 3, DB on Render, images on R2) | ~$13+ |
+| Full consolidation (Phase 3, DB on Render, images on S3) | ~$13+ (S3: cents) |
 | Full consolidation with a Render disk for images | ~$13+ plus disk |
 
 ## 6. Sharing an existing Render Postgres instance
