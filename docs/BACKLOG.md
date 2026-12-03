@@ -63,6 +63,11 @@ Status legend: 🔴 open · 🟡 in progress · ✅ done
 
 Dev-only note: a dev build stuck on the splash screen means Metro is unreachable (port 8081 not forwarded), which can't be handled in app code. See `docs/BUILD_COMMANDS.md` → "Phone over USB: port forwarding".
 
+### F5. Web: can't add a picture to a new item until it's saved 🔴
+**Repo:** `everly` (web), `apps/web/src/components/ItemModal.tsx`.
+**Problem:** when creating an item, the picture area only says "Save the item first to add a photo": the upload needs the item's ID (`POST /items/:id/image`), which doesn't exist yet. The mobile app already lets you pick a picture on the first save.
+**Approach:** same as mobile: let the user pick a picture in the create form and keep it in the form's state (with a local preview); on Save, create the item, then upload the picture to the new item's ID. If the upload fails, the item is still saved: show an error and leave the modal on the saved item so the user can retry. No API change.
+
 ---
 
 ## Planned
@@ -151,7 +156,7 @@ Build 4/5 also request `SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGRO
 ### P12. Database move to Render + images to AWS S3 ✅
 **Done (2026-12-03):** production runs on the Render Postgres instance (database `everly`, shared instance, main user) and stores pictures in AWS S3 (`eu-north-1`, `everlylist-images`; `everlylist-images-dev` for local). Started from scratch: no data or pictures copied from Supabase (test rows only). New schema (`varchar` lengths, CHECKs, case-insensitive unique email and category name, FK indexes) in a single `0000_init.sql`; 409 for duplicate category names. Smoke-tested on web and mobile; Play demo account recreated (Play Console → App content → **Sign-in details**). Checklist: `everly/docs/CUTOVER.md`.
 **Gotcha:** Render's external DB URL needs `?sslmode=require` (local `drizzle-kit migrate` and the GitHub secret `PRODUCTION_DATABASE_URL`); without it drizzle-kit fails silently. The internal URL (Render's `DATABASE_URL`) doesn't.
-**Cleanup on/after 2026-12-10:** remove the `SUPABASE_*` env vars from Render, delete the Supabase project.
+**Cleanup ✅ (2026-12-03):** `SUPABASE_*` env vars removed from Render, Supabase project deleted.
 
 See `docs/INFRA_MIGRATION.md`.
 
