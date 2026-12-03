@@ -148,18 +148,10 @@ Build 4/5 also request `SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGRO
 **Where:** `app/category/[id].tsx`.
 **Why:** the API will reject a duplicate category name (case-insensitive) with **409 "A category with this name already exists"**, enforced by a unique index in the new DB schema. The mobile screen should show that message instead of a generic error.
 
-### P12. Database move to Render + images to AWS S3 🟡
-**Repo:** `everly`, branch `feature/render-db` (pushed, **don't merge** until the cutover: merging runs the new migration against Supabase and fails).
-**Done (2026-12-02):**
-- new DB schema (`varchar` lengths, CHECKs, case-insensitive unique email and category name, FK indexes);
-- migration history replaced by a single `0000_init.sql`;
-- API returns 409 for duplicate category names;
-- local DBs reset, 28/28 tests passing.
-
-**Next:**
-1. ✅ (2026-12-03) Image storage: AWS S3 (`eu-north-1`), buckets `everlylist-images` + `everlylist-images-dev` (public read via bucket policy), IAM user `everly-api` limited to those buckets; API storage in `apps/api/src/lib/storage.ts`, env vars `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`. Upload verified on the dev bucket. Cloudflare R2 was tried first and dropped: a production public URL needs the domain's DNS on Cloudflare (everlylist.com DNS and email stay on Hostinger).
-2. Run the pre-cutover data check query on Supabase (duplicates, colours, importance, coordinates: all must be 0).
-3. Cutover session, starting from scratch (no data or pictures copied, Supabase only held test rows): migrate the empty Render DB → switch `DATABASE_URL` (Render) and `PRODUCTION_DATABASE_URL` (GitHub) → merge → smoke test → recreate the Play demo account. Checklist: `everly/docs/CUTOVER.md`.
+### P12. Database move to Render + images to AWS S3 ✅
+**Done (2026-12-03):** production runs on the Render Postgres instance (database `everly`, shared instance, main user) and stores pictures in AWS S3 (`eu-north-1`, `everlylist-images`; `everlylist-images-dev` for local). Started from scratch: no data or pictures copied from Supabase (test rows only). New schema (`varchar` lengths, CHECKs, case-insensitive unique email and category name, FK indexes) in a single `0000_init.sql`; 409 for duplicate category names. Smoke-tested on web and mobile; Play demo account recreated (Play Console → App content → **Sign-in details**). Checklist: `everly/docs/CUTOVER.md`.
+**Gotcha:** Render's external DB URL needs `?sslmode=require` (local `drizzle-kit migrate` and the GitHub secret `PRODUCTION_DATABASE_URL`); without it drizzle-kit fails silently. The internal URL (Render's `DATABASE_URL`) doesn't.
+**Cleanup on/after 2026-12-10:** remove the `SUPABASE_*` env vars from Render, delete the Supabase project.
 
 See `docs/INFRA_MIGRATION.md`.
 

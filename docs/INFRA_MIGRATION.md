@@ -46,6 +46,8 @@ Secrets and environment variables involved:
 
 ## 4. Recommended plan
 
+> **Update 2026-12-03: Phase 3a + 3b done.** Production DB on the shared Render Postgres instance (database `everly`), pictures on AWS S3, started from scratch. See `everly/docs/CUTOVER.md` and backlog P12.
+>
 > **Update 2026-12-02:** the Everly API is already on a paid Render plan, so Phase 1 is done. You also already pay for a Render Postgres instance used by another project. If that instance can host a second database (see §6), Phase 3a costs nothing extra, which makes consolidation much more attractive.
 
 ### Phase 1: Upgrade the Render API to a paid instance — ✅ already done
