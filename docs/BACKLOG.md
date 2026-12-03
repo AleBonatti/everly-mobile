@@ -159,7 +159,7 @@ Build 4/5 also request `SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGRO
 **Next:**
 1. ✅ (2026-12-03) Image storage: AWS S3 (`eu-north-1`), buckets `everlylist-images` + `everlylist-images-dev` (public read via bucket policy), IAM user `everly-api` limited to those buckets; API storage in `apps/api/src/lib/storage.ts`, env vars `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`. Upload verified on the dev bucket. Cloudflare R2 was tried first and dropped: a production public URL needs the domain's DNS on Cloudflare (everlylist.com DNS and email stay on Hostinger).
 2. Run the pre-cutover data check query on Supabase (duplicates, colours, importance, coordinates: all must be 0).
-3. Cutover session: migrate the empty Render DB → data-only copy from Supabase → copy images to S3 and rewrite `image_url` → switch `DATABASE_URL` (Render) and `PRODUCTION_DATABASE_URL` (GitHub) → merge → smoke test.
+3. Cutover session, starting from scratch (no data or pictures copied, Supabase only held test rows): migrate the empty Render DB → switch `DATABASE_URL` (Render) and `PRODUCTION_DATABASE_URL` (GitHub) → merge → smoke test → recreate the Play demo account. Checklist: `everly/docs/CUTOVER.md`.
 
 See `docs/INFRA_MIGRATION.md`.
 
