@@ -45,15 +45,22 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
         }
     }
 
+    // Give up after 15 seconds instead of waiting forever on a server that never answers.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15_000);
+
     let response: Response;
     try {
         response = await fetch(`${API_URL}${path}`, {
             method,
             headers,
             body: body ? JSON.stringify(body) : undefined,
+            signal: controller.signal,
         });
     } catch {
         throw new NetworkError();
+    } finally {
+        clearTimeout(timeout);
     }
 
     if (!response.ok) {
