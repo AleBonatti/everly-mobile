@@ -20,7 +20,7 @@ Status legend: 🔴 open · 🟡 in progress · ✅ done
 **Problem:** the map is the last element on the page, and the fixed `pb-10` bottom padding doesn't account for the system navigation bar. Android draws the app edge-to-edge (mandatory since SDK 54), so on the S25 the back/home/recents bar partly covers the map.
 **Approach:** add the bottom safe-area inset to the scroll content's bottom padding — the same `useSafeAreaInsets()` pattern the items list already uses (`app/index.tsx`, `paddingBottom: 80 + insets.bottom`).
 
-### F2. Location field is confusing — item form 🔴
+### F2. Location field is confusing — item form ✅
 **Release:** 1.4.0
 **Where:** `app/item/[id].tsx` — the `address` field and the `MapView` under it; `src/lib/api/geocoding.ts`.
 **Problems:**
@@ -68,6 +68,15 @@ Dev-only note: a dev build stuck on the splash screen means Metro is unreachable
 **Problem:** when creating an item, the picture area only says "Save the item first to add a photo": the upload needs the item's ID (`POST /items/:id/image`), which doesn't exist yet. The mobile app already lets you pick a picture on the first save.
 **Approach:** same as mobile: let the user pick a picture in the create form and keep it in the form's state (with a local preview); on Save, create the item, then upload the picture to the new item's ID. If the upload fails, the item is still saved: show an error and leave the modal on the saved item so the user can retry. No API change.
 
+
+### F6. An item's location can't be removed 🔴
+**Release:** 1.4.x or later
+**Repos:** `everly` (shared schema) + `everly-mobile` + web.
+**Problem:** clearing the Location field when editing doesn't remove the saved location. The update only changes fields that are sent, and the schema doesn't accept `null` for `latitude`, `longitude` and `locationLabel` (`updateItemInputSchema` is `createItemInputSchema.partial()`), so there's no way to say "remove it".
+**Approach:**
+1. `packages/shared/src/items.ts`: in `updateItemInputSchema`, allow `.nullable()` on `latitude`, `longitude` and `locationLabel` (the DB columns are already nullable). Deploy the API first.
+2. Mobile `app/item/[id].tsx`: when the field is empty, send `null` for all three and clear the pin. Optionally a small "x" in the field to clear the location.
+3. Web: the same in `ItemModal.tsx`.
 ---
 
 ## Planned

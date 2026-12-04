@@ -10,7 +10,7 @@ export function PasswordInput(props: Omit<TextInputProps, "secureTextEntry">) {
 
     return (
         <View className="w-full justify-center">
-            <FormInput autoCapitalize="none" {...props} secureTextEntry={!isVisible} style={{ paddingRight: 48 }} />
+            <FormInput {...props} secureTextEntry={!isVisible} style={{ paddingRight: 48 }} />
             <TouchableOpacity
                 onPress={() => setIsVisible((current) => !current)}
                 hitSlop={10}

@@ -56,7 +56,7 @@ export default function ForgotPasswordScreen() {
                     <View className="w-full max-w-sm gap-[15px]">
                         <View className="gap-1.5">
                             <Text className="text-[13px] font-semibold text-muted">Email</Text>
-                            <FormInput value={email} onChangeText={setEmail} maxLength={254} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" />
+                            <FormInput value={email} onChangeText={setEmail} maxLength={254} keyboardType="email-address" placeholder="you@example.com" />
                         </View>
 
                         {error ? <Text className="-mt-[9px] text-sm text-red-400">{error}</Text> : null}

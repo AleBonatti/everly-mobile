@@ -216,7 +216,7 @@ export default function Index() {
             <View className="px-4 pb-3">
                 <View className="flex-row items-center gap-2 rounded-full bg-elevated px-4 py-3.5">
                     <Ionicons name="search" size={15} color={colors.textMuted} />
-                    <TextInput value={search} onChangeText={setSearch} spellCheck={false} autoCorrect={false} placeholder="Search your list..." placeholderTextColor={colors.textMuted} className="flex-1 text-[13px] text-secondary" style={{ paddingVertical: 0, includeFontPadding: false }} returnKeyType="search" maxLength={100} />
+                    <TextInput value={search} onChangeText={setSearch} spellCheck={false} autoCorrect={false} autoCapitalize="none" placeholder="Search your list..." placeholderTextColor={colors.textMuted} className="flex-1 text-[13px] text-secondary" style={{ paddingVertical: 0, includeFontPadding: false }} returnKeyType="search" maxLength={100} />
                     {isSearching ? (
                         <ActivityIndicator size="small" color={colors.textMuted} />
                     ) : search.length > 0 ? (

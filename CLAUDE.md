@@ -24,7 +24,7 @@ React Native app for Everly (a personal list of places and things to do). The ba
 
 ## Conventions
 - Input limits: hardcoded inline (`.max(100)`, `maxLength={100}`), no shared constants. Same numbers as the DB `varchar` lengths in `../everly`.
-- Text inputs: `spellCheck={false} autoCorrect={false}` (default in `FormInput`).
+- Text inputs: `spellCheck={false} autoCorrect={false} autoCapitalize="none"` (defaults in `FormInput`; set them by hand on a plain `TextInput`).
 - Keep changes small and simple; no extra abstractions for small features.
 
 ## Working together
