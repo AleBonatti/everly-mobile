@@ -48,7 +48,7 @@ Status legend: 🔴 open · 🟡 in progress · ✅ done
 **Problem:** every typed character creates a new query key, which sends an API request. It also flips `isLoading` back to true, so the whole list is replaced by "Loading..." on every keystroke.
 **Approach:** see P6. The fix and the polish belong together.
 
-### F4. App hangs when the API can't be reached 🔴
+### F4. App hangs when the API can't be reached ✅
 **Release:** 1.4.0
 **Where:** `src/lib/api/client.ts`, `app/_layout.tsx`, `src/lib/auth/AuthContext.tsx`.
 **Problem:**
