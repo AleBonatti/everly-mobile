@@ -143,7 +143,7 @@ Build 4/5 also request `SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGRO
   - a yellow **Create account** button and a **Log in** link.
 - Shown every time someone is logged out, not only on first launch: no "seen intro" flag to store.
 
-### P10. Empty list with a clear first action — items list 🔴
+### P10. Empty list with a clear first action — items list ✅
 **Release:** 1.4.0
 **Where:** `app/index.tsx` — `ListEmptyComponent`.
 **Approach:** keep the current text, and add an **Add your first item** button that opens `/item/new`. Only show it for a truly empty list, not when filters or search return no results. For those, show something like "No items match your filters" with a way to clear them.
