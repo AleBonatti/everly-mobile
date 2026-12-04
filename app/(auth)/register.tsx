@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link } from "expo-router";
 import { Text, View } from "react-native";
+import { ApiError, NetworkError } from "../../src/lib/api/client";
 import { useAuth } from "../../src/lib/auth/AuthContext";
 import { FormInput } from "../../src/components/FormInput";
+import { PasswordInput } from "../../src/components/PasswordInput";
 import { PrimaryButton } from "../../src/components/PrimaryButton";
 import { AuthScreenLayout } from "../../src/components/AuthScreenLayout";
 
@@ -34,8 +36,13 @@ export default function RegisterScreen() {
         try {
             await register({ name, email, password });
         } catch (err) {
-            console.error("Register error:", err);
-            setError("That email may already be in use.");
+            if (err instanceof NetworkError || err instanceof ApiError) {
+                // Expected failures (offline, "Email already in use", validation): show the message, don't log.
+                setError(err.message);
+            } else {
+                console.error("Register error:", err);
+                setError("Something went wrong. Please try again.");
+            }
             setPassword("");
             setConfirmPassword("");
             setIsSubmitting(false);
@@ -43,32 +50,32 @@ export default function RegisterScreen() {
     }
 
     return (
-        <AuthScreenLayout>
+        <AuthScreenLayout showBack>
             <Text className="mb-1 text-2xl font-bold text-emphasis">Create your account</Text>
             <Text className="mb-[22px] text-sm text-secondary">Start your list of things worth doing.</Text>
 
             <View className="w-full max-w-sm gap-[15px]">
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Name</Text>
-                    <FormInput value={name} onChangeText={setName} placeholder="Maya Chen" />
+                    <FormInput value={name} onChangeText={setName} maxLength={100} placeholder="Maya Chen" />
                 </View>
 
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Email</Text>
-                    <FormInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" />
+                    <FormInput value={email} onChangeText={setEmail} maxLength={254} keyboardType="email-address" placeholder="you@example.com" />
                 </View>
 
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Password</Text>
-                    <FormInput value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" placeholder="At least 8 characters" />
+                    <PasswordInput value={password} onChangeText={setPassword} maxLength={32} placeholder="At least 8 characters" />
                 </View>
 
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Confirm password</Text>
-                    <FormInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry autoCapitalize="none" placeholder="Repeat password" />
+                    <PasswordInput value={confirmPassword} onChangeText={setConfirmPassword} maxLength={32} placeholder="Repeat password" />
                 </View>
 
-                {error ? <Text className="text-sm text-red-400">{error}</Text> : null}
+                {error ? <Text className="-mt-[9px] text-sm text-red-400">{error}</Text> : null}
 
                 <PrimaryButton onPress={onSubmit} isLoading={isSubmitting} label="Create account" className="mt-1" />
             </View>

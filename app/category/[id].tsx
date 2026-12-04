@@ -14,7 +14,7 @@ import { colors } from "../../src/lib/theme";
 import { CategoryChip } from "../../src/components/CategoryChip";
 
 const formSchema = z.object({
-    name: z.string().min(1, "Name is required"),
+    name: z.string().min(1, "Name is required").max(50),
     color: z.enum(CATEGORY_COLORS),
 });
 
@@ -44,6 +44,7 @@ export default function CategoryEditScreen() {
         control,
         handleSubmit,
         watch,
+        setError,
         formState: { errors },
     } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
@@ -63,8 +64,13 @@ export default function CategoryEditScreen() {
             router.back();
             await queryClient.invalidateQueries({ queryKey: ["categories"] });
         } catch (err) {
-            console.error("Save category error:", err);
-            Alert.alert("Could not save", "Something went wrong. Please try again.");
+            if (err instanceof ApiError && err.status === 409) {
+                // Duplicate name (case-insensitive): show the API's message under the Name field.
+                setError("name", { message: err.message });
+            } else {
+                console.error("Save category error:", err);
+                Alert.alert("Could not save", "Something went wrong. Please try again.");
+            }
         } finally {
             setIsSaving(false);
         }
@@ -102,15 +108,15 @@ export default function CategoryEditScreen() {
                     <Text className="text-[15px] text-secondary">Cancel</Text>
                 </TouchableOpacity>
                 <Text className="text-xl font-bold text-emphasis">{isEditing ? "Edit category" : "Add category"}</Text>
-                <TouchableOpacity onPress={handleSubmit(onSubmit)} disabled={isSaving || isDeleting}>
-                    {isSaving ? <ActivityIndicator color={colors.accent} /> : <Text className="font-semibold text-accent">Save</Text>}
+                <TouchableOpacity onPress={handleSubmit(onSubmit)} disabled={isSaving || isDeleting} className={`h-9 min-w-[72px] items-center justify-center rounded-full bg-accent px-4 ${isSaving || isDeleting ? "opacity-60" : ""}`}>
+                    {isSaving ? <ActivityIndicator size="small" color={colors.screen} /> : <Text className="text-[15px] font-bold text-screen">Save</Text>}
                 </TouchableOpacity>
             </View>
 
             <ScrollView className="flex-1 px-4" contentContainerClassName="gap-4 pb-10">
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Name</Text>
-                    <Controller control={control} name="name" render={({ field: { value, onChange } }) => <FormInput value={value} onChangeText={onChange} placeholder="e.g. Restaurants" />} />
+                    <Controller control={control} name="name" render={({ field: { value, onChange } }) => <FormInput value={value} onChangeText={onChange} placeholder="e.g. Restaurants" maxLength={50} />} />
                     {errors.name ? <Text className="text-xs text-red-400">{errors.name.message}</Text> : null}
                 </View>
 

@@ -116,4 +116,6 @@ When the Dashboard shows both closed-test requirements met, an **Apply for produ
 
 Answer honestly and specifically. Google's review of the application usually takes a few days. After approval, create a Production release (reusing the latest tested bundle), ideally with a staged rollout.
 
-Before going to Production, also upgrade the API host to Render's paid tier (see `docs/PLANNING.md` §5, "Render cold starts and hosting cost").
+Before going to Production, check:
+- **Demo account:** Play Console → Policy and programs → App content → **Sign-in details** (formerly "App access"). The demo account listed there must exist in the production database and log in. Recreated on 2026-12-03 after the move to Render; don't change its password without updating the form.
+- **API host:** already on Render's paid tier (done 2026-12-02).

@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState, useEffect } from "react";
-import { AppState, FlatList, Image, Modal, RefreshControl, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, AppState, FlatList, Image, Modal, RefreshControl, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -9,24 +9,13 @@ import { fetchItems, updateItem } from "../src/lib/api/items";
 import type { Category, Item } from "../src/lib/api/schemas";
 import { useAuth } from "../src/lib/auth/AuthContext";
 import { colors } from "../src/lib/theme";
+import { useDebouncedValue } from "../src/lib/useDebouncedValue";
+import { CategoryLabel, categoryBgTint } from "../src/components/CategoryLabel";
+import { PrimaryButton } from "../src/components/PrimaryButton";
 
-const CATEGORY_COLOR_TEXT: Record<string, string> = {
-    "#ef4444": "text-red-400",
-    "#f97316": "text-orange-400",
-    "#f59e0b": "text-amber-400",
-    "#22c55e": "text-green-400",
-    "#14b8a6": "text-teal-400",
-    "#3b82f6": "text-blue-400",
-    "#a855f7": "text-purple-400",
-    "#ec4899": "text-pink-400",
-};
-
-function categoryTextClass(color: string): string {
-    return CATEGORY_COLOR_TEXT[color] ?? "text-neutral-400";
-}
-
-function categoryBgTint(color: string): string {
-    return color ? `${color}33` : "transparent";
+/** Category colour at ~60% opacity for the no-picture placeholder icon; muted grey without a category. */
+function placeholderIconColor(category: Category | undefined): string {
+    return category?.color ? `${category.color}99` : colors.textMuted;
 }
 
 const SORT_OPTIONS = [
@@ -34,13 +23,11 @@ const SORT_OPTIONS = [
     { value: "importance" as const, label: "Most important" },
 ];
 
-function ImportanceDots({ importance }: { importance: number }) {
+function ImportanceStars({ importance }: { importance: number }) {
     return (
-        <View className="flex-row gap-0.5">
+        <View className="flex-row gap-0.5" accessible accessibilityLabel={`Importance ${importance} of 5`}>
             {[1, 2, 3, 4, 5].map((n) => (
-                <Text key={n} className={n <= importance ? "text-accent" : "text-border"}>
-                    ●
-                </Text>
+                <Ionicons key={n} name={n <= importance ? "star" : "star-outline"} size={12} color={n <= importance ? colors.accent : colors.textMuted} />
             ))}
         </View>
     );
@@ -49,15 +36,16 @@ function ImportanceDots({ importance }: { importance: number }) {
 function ItemListCard({ item, category, onToggleArchive, onPress }: { item: Item; category: Category | undefined; onToggleArchive: () => void; onPress: () => void }) {
     return (
         <TouchableOpacity onPress={onPress} className="flex-row gap-3 rounded-xl border border-border bg-elevated p-2.5">
-            {item.imageUrl ? (
-                <Image source={{ uri: item.imageUrl }} className="h-24 w-24 rounded-lg" />
-            ) : (
-                <View className="h-24 w-24 rounded-lg overflow-hidden" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
-                    <View className="absolute bottom-1 left-1 right-1 rounded bg-black/70 py-1">
-                        <Text className={`text-center text-xs lowercase ${categoryTextClass(category?.color ?? "")}`}>{category?.name ?? "Uncategorized"}</Text>
+            <View className="h-24 w-24 overflow-hidden rounded-lg">
+                {item.imageUrl ? (
+                    <Image source={{ uri: item.imageUrl }} className="h-full w-full" />
+                ) : (
+                    <View className="h-full w-full items-center justify-center pt-6" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
+                        <Ionicons name="image-outline" size={28} color={placeholderIconColor(category)} />
                     </View>
-                </View>
-            )}
+                )}
+                <CategoryLabel name={category?.name} color={category?.color} variant="list" />
+            </View>
 
             <View className="flex-1 justify-center gap-1">
                 <Text numberOfLines={1} className="text-base font-medium text-emphasis">
@@ -69,7 +57,7 @@ function ItemListCard({ item, category, onToggleArchive, onPress }: { item: Item
                     </Text>
                 ) : null}
                 <View className="mt-1 flex-row items-center justify-between">
-                    <ImportanceDots importance={item.importance} />
+                    <ImportanceStars importance={item.importance} />
                     <TouchableOpacity onPress={onToggleArchive} hitSlop={8}>
                         <Text className="text-xs text-accent">{item.isArchived ? "Restore" : "Mark done"}</Text>
                     </TouchableOpacity>
@@ -82,21 +70,22 @@ function ItemListCard({ item, category, onToggleArchive, onPress }: { item: Item
 function ItemGridCard({ item, category, onToggleArchive, onPress }: { item: Item; category: Category | undefined; onToggleArchive: () => void; onPress: () => void }) {
     return (
         <TouchableOpacity onPress={onPress} className="flex-1 overflow-hidden rounded-xl border border-border bg-elevated">
-            {item.imageUrl ? (
-                <Image source={{ uri: item.imageUrl }} className="aspect-square w-full" />
-            ) : (
-                <View className="aspect-square w-full" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
-                    <View className="absolute bottom-1.5 left-1.5 right-1.5 rounded bg-black/70 py-1">
-                        <Text className={`text-center text-xs font-semibold uppercase tracking-wide ${categoryTextClass(category?.color ?? "")}`}>{category?.name ?? "Uncategorized"}</Text>
+            <View className="aspect-square w-full">
+                {item.imageUrl ? (
+                    <Image source={{ uri: item.imageUrl }} className="h-full w-full" />
+                ) : (
+                    <View className="h-full w-full items-center justify-center pt-8" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
+                        <Ionicons name="image-outline" size={40} color={placeholderIconColor(category)} />
                     </View>
-                </View>
-            )}
+                )}
+                <CategoryLabel name={category?.name} color={category?.color} variant="grid" />
+            </View>
             <View className="gap-1 p-2.5">
                 <Text numberOfLines={1} className="text-sm font-semibold text-emphasis">
                     {item.title}
                 </Text>
                 <View className="flex-row items-center justify-between">
-                    <ImportanceDots importance={item.importance} />
+                    <ImportanceStars importance={item.importance} />
                     <TouchableOpacity onPress={onToggleArchive} hitSlop={8}>
                         <Text className="text-xs text-accent">{item.isArchived ? "Restore" : "Mark done"}</Text>
                     </TouchableOpacity>
@@ -136,16 +125,23 @@ export default function Index() {
         queryFn: fetchCategories,
     });
 
+    const debouncedSearch = useDebouncedValue(search.trim(), 300);
+
     const itemsQuery = useQuery({
-        queryKey: ["items", selectedCategoryIds, showArchived, sort, search],
+        queryKey: ["items", selectedCategoryIds, showArchived, sort, debouncedSearch],
         queryFn: () =>
             fetchItems({
                 category: selectedCategoryIds.length > 0 ? selectedCategoryIds : undefined,
                 archived: showArchived,
                 sort,
-                q: search.trim() || undefined,
+                q: debouncedSearch || undefined,
             }),
+        // Keep showing the current results while a new search loads, instead of blanking the list.
+        placeholderData: keepPreviousData,
     });
+
+    // Spinner only for search activity: waiting out the debounce, or the search request itself.
+    const isSearching = search.trim().length > 0 && (search.trim() !== debouncedSearch || itemsQuery.isFetching);
 
     async function handlePullToRefresh() {
         setIsUserRefreshing(true);
@@ -185,6 +181,13 @@ export default function Index() {
     }, [refreshUser]);
 
     const hasActiveFilters = selectedCategoryIds.length > 0 || showArchived;
+    const isFiltered = hasActiveFilters || debouncedSearch.length > 0;
+
+    function clearSearchAndFilters() {
+        setSearch("");
+        setSelectedCategoryIds([]);
+        setShowArchived(false);
+    }
 
     return (
         <View className="flex-1 bg-screen pt-16">
@@ -213,7 +216,14 @@ export default function Index() {
             <View className="px-4 pb-3">
                 <View className="flex-row items-center gap-2 rounded-full bg-elevated px-4 py-3.5">
                     <Ionicons name="search" size={15} color={colors.textMuted} />
-                    <TextInput value={search} onChangeText={setSearch} placeholder="Search your list..." placeholderTextColor={colors.textMuted} className="flex-1 text-[13px] text-secondary" style={{ paddingVertical: 0, includeFontPadding: false }} />
+                    <TextInput value={search} onChangeText={setSearch} spellCheck={false} autoCorrect={false} autoCapitalize="none" placeholder="Search your list..." placeholderTextColor={colors.textMuted} className="flex-1 text-[13px] text-secondary" style={{ paddingVertical: 0, includeFontPadding: false }} returnKeyType="search" maxLength={100} />
+                    {isSearching ? (
+                        <ActivityIndicator size="small" color={colors.textMuted} />
+                    ) : search.length > 0 ? (
+                        <TouchableOpacity onPress={() => setSearch("")} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search">
+                            <Ionicons name="close-circle" size={17} color={colors.textMuted} />
+                        </TouchableOpacity>
+                    ) : null}
                 </View>
             </View>
 
@@ -304,10 +314,19 @@ export default function Index() {
                         <View className="flex-1 items-center justify-center gap-2 px-6 py-16">
                             {itemsQuery.isError ? (
                                 <Text className="text-center text-red-400">Could not load your list. Pull down to try again.</Text>
+                            ) : isFiltered ? (
+                                <>
+                                    <Text className="text-lg text-emphasis">No matching items</Text>
+                                    <Text className="text-center text-sm text-muted">Nothing matches your search or filters.</Text>
+                                    <TouchableOpacity onPress={clearSearchAndFilters} className="mt-3 rounded-full bg-elevated px-4 py-2" accessibilityRole="button">
+                                        <Text className="text-[13px] font-semibold text-accent">Clear search and filters</Text>
+                                    </TouchableOpacity>
+                                </>
                             ) : (
                                 <>
                                     <Text className="text-lg text-emphasis">Your list is empty</Text>
                                     <Text className="text-center text-sm text-muted">Heard about a great restaurant, a trip worth taking, or a show you can&apos;t miss? Add it here so you never forget.</Text>
+                                    <PrimaryButton label="Add your first item" onPress={() => router.push("/item/new")} className="mt-4" />
                                 </>
                             )}
                         </View>

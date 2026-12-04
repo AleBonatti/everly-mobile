@@ -4,6 +4,7 @@ import { ApiError, NetworkError } from "../../src/lib/api/client";
 import { Text, View } from "react-native";
 import { useAuth } from "../../src/lib/auth/AuthContext";
 import { FormInput } from "../../src/components/FormInput";
+import { PasswordInput } from "../../src/components/PasswordInput";
 import { PrimaryButton } from "../../src/components/PrimaryButton";
 import { AuthScreenLayout } from "../../src/components/AuthScreenLayout";
 
@@ -38,13 +39,13 @@ export default function LoginScreen() {
     }
 
     return (
-        <AuthScreenLayout>
+        <AuthScreenLayout showBack>
             <Text className="mb-1 text-2xl font-bold text-emphasis">Welcome back</Text>
             <Text className="mb-[22px] text-sm text-secondary">Log in to see your list.</Text>
             <View className="w-full max-w-sm gap-[15px]">
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Email</Text>
-                    <FormInput value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" />
+                    <FormInput value={email} onChangeText={setEmail} maxLength={254} keyboardType="email-address" placeholder="you@example.com" />
                 </View>
 
                 <View className="gap-1.5">
@@ -54,10 +55,10 @@ export default function LoginScreen() {
                             <Text className="text-sm text-accent">Forgot password?</Text>
                         </Link>
                     </View>
-                    <FormInput value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" placeholder="••••••••" />
+                    <PasswordInput value={password} onChangeText={setPassword} maxLength={32} placeholder="••••••••" />
                 </View>
 
-                {error ? <Text className="text-sm text-red-400">{error}</Text> : null}
+                {error ? <Text className="-mt-[9px] text-sm text-red-400">{error}</Text> : null}
 
                 <PrimaryButton onPress={onSubmit} isLoading={isSubmitting} label="Log in" className="mt-1" />
             </View>

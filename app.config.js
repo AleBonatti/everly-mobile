@@ -1,8 +1,13 @@
+// APP_VARIANT=development gives local dev builds their own app ID, so they install
+// alongside the Play Store build. EAS production builds never set it.
+const IS_DEV = process.env.APP_VARIANT === "development";
+const APP_ID = IS_DEV ? "com.alebonatti.everly.dev" : "com.alebonatti.everly";
+
 export default {
     expo: {
-        name: "Everly",
+        name: IS_DEV ? "Everly (Dev)" : "Everly",
         slug: "everly-mobile",
-        version: "1.3.0",
+        version: "1.4.0",
         orientation: "portrait",
         icon: "./assets/icon.png",
         userInterfaceStyle: "light",
@@ -39,10 +44,10 @@ export default {
                 },
             ],
         ],
-        scheme: "everlymobile",
+        scheme: IS_DEV ? "everlymobile-dev" : "everlymobile",
         ios: {
             supportsTablet: true,
-            bundleIdentifier: "com.alebonatti.everly",
+            bundleIdentifier: APP_ID,
             infoPlist: {
                 ITSAppUsesNonExemptEncryption: false,
             },
@@ -53,7 +58,7 @@ export default {
                 foregroundImage: "./assets/adaptive-icon-foreground.png",
             },
             predictiveBackGestureEnabled: false,
-            package: "com.alebonatti.everly",
+            package: APP_ID,
             config: {
                 googleMaps: {
                     apiKey: process.env.GOOGLE_MAPS_API_KEY,

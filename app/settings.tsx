@@ -7,6 +7,7 @@ import { withMinDelay } from "../src/lib/withMinDelay";
 import { Alert, Keyboard, ScrollView, Text, TouchableOpacity, TouchableWithoutFeedback, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { FormInput } from "../src/components/FormInput";
+import { PasswordInput } from "../src/components/PasswordInput";
 import { PrimaryButton } from "../src/components/PrimaryButton";
 
 export default function SettingsScreen() {
@@ -87,7 +88,7 @@ export default function SettingsScreen() {
         setIsDeletingAccount(true);
         try {
             await withMinDelay(deleteAccount(deletePassword));
-            router.replace("/(auth)/login");
+            router.replace("/(auth)/welcome");
         } catch (err) {
             if (err instanceof NetworkError) {
                 setDeleteError(err.message);
@@ -129,7 +130,7 @@ export default function SettingsScreen() {
 
                         <View className="gap-1.5">
                             <Text className="text-[13px] font-semibold text-muted">Name</Text>
-                            <FormInput value={name} onChangeText={setName} placeholder="Your name" />
+                            <FormInput value={name} onChangeText={setName} maxLength={100} placeholder="Your name" />
                         </View>
 
                         {nameError ? <Text className="text-xs text-red-400">{nameError}</Text> : null}
@@ -142,17 +143,17 @@ export default function SettingsScreen() {
 
                         <View className="gap-1.5">
                             <Text className="text-[13px] font-semibold text-muted">Current password</Text>
-                            <FormInput value={currentPassword} onChangeText={setCurrentPassword} secureTextEntry autoCapitalize="none" placeholder="••••••••" />
+                            <PasswordInput value={currentPassword} onChangeText={setCurrentPassword} maxLength={32} placeholder="••••••••" />
                         </View>
 
                         <View className="gap-1.5">
                             <Text className="text-[13px] font-semibold text-muted">New password</Text>
-                            <FormInput value={newPassword} onChangeText={setNewPassword} secureTextEntry autoCapitalize="none" placeholder="At least 8 characters" />
+                            <PasswordInput value={newPassword} onChangeText={setNewPassword} maxLength={32} placeholder="At least 8 characters" />
                         </View>
 
                         <View className="gap-1.5">
                             <Text className="text-[13px] font-semibold text-muted">Confirm new password</Text>
-                            <FormInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry autoCapitalize="none" placeholder="Repeat password" />
+                            <PasswordInput value={confirmPassword} onChangeText={setConfirmPassword} maxLength={32} placeholder="Repeat password" />
                         </View>
 
                         {passwordError ? <Text className="text-xs text-red-400">{passwordError}</Text> : null}
@@ -167,7 +168,7 @@ export default function SettingsScreen() {
 
                         <View className="gap-1.5">
                             <Text className="text-[13px] font-semibold text-muted">Password</Text>
-                            <FormInput value={deletePassword} onChangeText={setDeletePassword} secureTextEntry autoCapitalize="none" placeholder="Confirm with your password" />
+                            <PasswordInput value={deletePassword} onChangeText={setDeletePassword} maxLength={32} placeholder="Confirm with your password" />
                         </View>
 
                         {deleteError ? <Text className="text-xs text-red-400">{deleteError}</Text> : null}

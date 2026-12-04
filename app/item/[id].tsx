@@ -2,14 +2,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { ActivityIndicator, Alert, Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Keyboard, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { z } from "zod";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { fetchCategories } from "../../src/lib/api/categories";
-import { geocodeAddress, reverseGeocode } from "../../src/lib/api/geocoding";
+import { reverseGeocode, searchPlaces, type GeocodeResult } from "../../src/lib/api/geocoding";
 import { createItem, deleteItem, updateItem, uploadItemImage } from "../../src/lib/api/items";
 import { FormInput } from "../../src/components/FormInput";
 import { CategoryChip } from "../../src/components/CategoryChip";
@@ -18,13 +18,15 @@ import type { Item, PaginatedItems } from "../../src/lib/api/schemas";
 import { withMinDelay } from "../../src/lib/withMinDelay";
 import MapView, { Marker } from "react-native-maps";
 import * as Location from "expo-location";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
 
 const formSchema = z.object({
-    title: z.string().min(1, "Title is required"),
-    description: z.string().optional(),
+    title: z.string().min(1, "Title is required").max(100),
+    description: z.string().max(280).optional(),
     categoryId: z.string().min(1, "Pick a category"),
     importance: z.number().int().min(1).max(5),
-    address: z.string().optional(),
+    address: z.string().max(500).optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -41,6 +43,7 @@ function findCachedItem(queryClient: ReturnType<typeof useQueryClient>, itemId: 
 export default function ItemEditScreen() {
     const router = useRouter();
     const queryClient = useQueryClient();
+    const insets = useSafeAreaInsets();
     const { id } = useLocalSearchParams<{ id: string }>();
     const isEditing = id !== "new";
 
@@ -52,6 +55,13 @@ export default function ItemEditScreen() {
 
     const [pin, setPin] = useState<{ latitude: number; longitude: number } | null>(existingItem?.latitude != null && existingItem?.longitude != null ? { latitude: existingItem.latitude, longitude: existingItem.longitude } : null);
     const [currentLocation, setCurrentLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+    // The address text the pin belongs to: Save only trusts the pin while the field still shows this text.
+    const [pinLabel, setPinLabel] = useState(existingItem?.locationLabel ?? "");
+    const [placeResults, setPlaceResults] = useState<GeocodeResult[]>([]);
+    const [isSearchingPlace, setIsSearchingPlace] = useState(false);
+    const [placeMessage, setPlaceMessage] = useState("");
+    const lastPlaceSearch = useRef((existingItem?.locationLabel ?? "").trim());
+    const scrollRef = useRef<ScrollView>(null);
 
     const categoriesQuery = useQuery({
         queryKey: ["categories"],
@@ -62,6 +72,7 @@ export default function ItemEditScreen() {
         control,
         handleSubmit,
         setValue,
+        getValues,
         formState: { errors },
     } = useForm<FormValues>({
         resolver: zodResolver(formSchema),
@@ -125,6 +136,48 @@ export default function ItemEditScreen() {
         }
     }
 
+    function placePin(place: { latitude: number; longitude: number }, label: string) {
+        setPin({ latitude: place.latitude, longitude: place.longitude });
+        setPinLabel(label);
+        setPlaceResults([]);
+        setPlaceMessage("");
+        // Give the map a moment to move, then bring it into view.
+        setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 150);
+    }
+
+    /** Searches the typed address. `onlyIfChanged` (used when leaving the field) skips text that was already searched. */
+    async function searchPlace(query: string, onlyIfChanged = false) {
+        const trimmed = query.trim();
+        if (!trimmed || (onlyIfChanged && trimmed === lastPlaceSearch.current)) return;
+        lastPlaceSearch.current = trimmed;
+
+        Keyboard.dismiss();
+        setIsSearchingPlace(true);
+        setPlaceResults([]);
+        setPlaceMessage("");
+        try {
+            const results = await searchPlaces(trimmed);
+            if (results.length === 0) {
+                setPlaceMessage("No place found. Try another search, or tap the map to drop a pin.");
+            } else if (results.length === 1) {
+                placePin(results[0]!, query);
+            } else {
+                setPlaceResults(results);
+            }
+        } catch {
+            lastPlaceSearch.current = "";
+            setPlaceMessage("Couldn't search right now. Check your connection.");
+        } finally {
+            setIsSearchingPlace(false);
+        }
+    }
+
+    function pickPlace(place: GeocodeResult) {
+        setValue("address", place.label);
+        lastPlaceSearch.current = place.label.trim();
+        placePin(place, place.label);
+    }
+
     async function onSubmit(values: FormValues) {
         setIsSaving(true);
         try {
@@ -134,16 +187,25 @@ export default function ItemEditScreen() {
                     let longitude: number | undefined;
                     let locationLabel: string | undefined;
 
-                    if (pin) {
+                    const address = values.address && values.address.trim() ? values.address : undefined;
+
+                    if (pin && (values.address ?? "") === pinLabel) {
+                        // The pin still matches the text in the field.
                         latitude = pin.latitude;
                         longitude = pin.longitude;
-                        locationLabel = values.address && values.address.trim() ? values.address : undefined;
-                    } else if (values.address && values.address.trim()) {
-                        const geocoded = await geocodeAddress(values.address);
-                        if (geocoded) {
-                            latitude = geocoded.latitude;
-                            longitude = geocoded.longitude;
-                            locationLabel = values.address;
+                        locationLabel = address;
+                    } else if (address) {
+                        // Text typed but never searched: look it up now. If nothing is found (or the search fails),
+                        // keep the text as a label without coordinates rather than dropping it.
+                        locationLabel = address;
+                        try {
+                            const [first] = await searchPlaces(address);
+                            if (first) {
+                                latitude = first.latitude;
+                                longitude = first.longitude;
+                            }
+                        } catch {
+                            // Saved without coordinates.
                         }
                     }
 
@@ -203,25 +265,42 @@ export default function ItemEditScreen() {
                     <Text className="text-lg text-secondary">Cancel</Text>
                 </TouchableOpacity>
                 <Text className="text-xl font-bold text-emphasis">{isEditing ? "Edit item" : "Add item"}</Text>
-                <TouchableOpacity onPress={handleSubmit(onSubmit)} disabled={isSaving || isDeleting}>
-                    {isSaving ? <ActivityIndicator color={colors.accent} /> : <Text className="text-lg font-bold text-accent">Save</Text>}
+                <TouchableOpacity onPress={handleSubmit(onSubmit)} disabled={isSaving || isDeleting} className={`h-9 min-w-[72px] items-center justify-center rounded-full bg-accent px-4 ${isSaving || isDeleting ? "opacity-60" : ""}`}>
+                    {isSaving ? <ActivityIndicator size="small" color={colors.screen} /> : <Text className="text-[15px] font-bold text-screen">Save</Text>}
                 </TouchableOpacity>
             </View>
 
-            <ScrollView className="flex-1 px-4" contentContainerClassName="gap-4 pb-10" keyboardShouldPersistTaps="handled">
+            <ScrollView ref={scrollRef} className="flex-1 px-4" contentContainerClassName="gap-4" contentContainerStyle={{ paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
                 <TouchableOpacity onPress={pickImage} className="aspect-[2/1] items-center justify-center overflow-hidden rounded-lg border border-dashed border-border bg-elevated">
                     {pickedImage ? <Image source={{ uri: pickedImage.uri }} className="h-full w-full" /> : existingItem?.imageUrl ? <Image source={{ uri: existingItem.imageUrl }} className="h-full w-full" /> : <Text className="text-xs text-muted">TAP TO ADD PHOTO</Text>}
                 </TouchableOpacity>
 
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Title</Text>
-                    <Controller control={control} name="title" render={({ field: { value, onChange } }) => <FormInput value={value} onChangeText={onChange} placeholder="e.g. Try the tasting menu at Lumen" />} />
+                    <Controller control={control} name="title" render={({ field: { value, onChange } }) => <FormInput value={value} onChangeText={onChange} placeholder="e.g. Try the tasting menu at Lumen" maxLength={100} />} />
                     {errors.title ? <Text className="text-xs text-red-400">{errors.title.message}</Text> : null}
                 </View>
 
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Description</Text>
-                    <Controller control={control} name="description" render={({ field: { value, onChange } }) => <FormInput value={value} onChangeText={onChange} placeholder="Why is this worth doing?" multiline numberOfLines={3} />} />
+                    <Controller
+                        control={control}
+                        name="description"
+                        render={({ field: { value, onChange } }) => {
+                            const length = value?.length ?? 0;
+                            const isNearLimit = length >= 280 - 20;
+                            return (
+                                <>
+                                    {/* Fixed ~3-line height: the form doesn't grow while typing; longer text scrolls inside. */}
+                                    <FormInput value={value} onChangeText={onChange} placeholder="Why is this worth doing?" multiline maxLength={280} textAlignVertical="top" style={{ height: 88 }} />
+                                    <Text className={`self-end text-[11px] ${isNearLimit ? "text-accent" : "text-muted"}`}>
+                                        {length}/{280}
+                                    </Text>
+                                </>
+                            );
+                        }}
+                    />
+                    {errors.description ? <Text className="text-xs text-red-400">{errors.description.message}</Text> : null}
                 </View>
 
                 <View className="gap-2">
@@ -246,10 +325,10 @@ export default function ItemEditScreen() {
                         control={control}
                         name="importance"
                         render={({ field: { value, onChange } }) => (
-                            <View className="flex-row gap-2">
+                            <View className="-ml-1.5 flex-row">
                                 {[1, 2, 3, 4, 5].map((n) => (
-                                    <TouchableOpacity key={n} onPress={() => onChange(n)}>
-                                        <Text className={`text-2xl ${n <= value ? "text-accent" : "text-border"}`}>●</Text>
+                                    <TouchableOpacity key={n} onPress={() => onChange(n)} className="h-11 w-11 items-center justify-center" accessibilityRole="button" accessibilityLabel={`Importance ${n} of 5`} accessibilityState={{ selected: n === value }}>
+                                        <Ionicons name={n <= value ? "star" : "star-outline"} size={30} color={n <= value ? colors.accent : colors.textMuted} />
                                     </TouchableOpacity>
                                 ))}
                             </View>
@@ -262,21 +341,50 @@ export default function ItemEditScreen() {
                     <Controller
                         control={control}
                         name="address"
-                        render={({ field: { value, onChange } }) => (
-                            <FormInput
-                                value={value}
-                                onChangeText={onChange}
-                                onSubmitEditing={async () => {
-                                    if (!value || !value.trim()) return;
-                                    const geocoded = await geocodeAddress(value);
-                                    if (geocoded) {
-                                        setPin({ latitude: geocoded.latitude, longitude: geocoded.longitude });
-                                    }
-                                }}
-                                placeholder="e.g. Kyoto, Japan"
-                            />
+                        render={({ field: { value, onChange, onBlur } }) => (
+                            <View className="w-full justify-center">
+                                <FormInput
+                                    value={value}
+                                    onChangeText={(text) => {
+                                        onChange(text);
+                                        setPlaceResults([]);
+                                        setPlaceMessage("");
+                                    }}
+                                    onSubmitEditing={() => searchPlace(value ?? "")}
+                                    onBlur={() => {
+                                        onBlur();
+                                        searchPlace(value ?? "", true);
+                                    }}
+                                    returnKeyType="search"
+                                    placeholder="e.g. Kyoto, Japan"
+                                    maxLength={500}
+                                    style={{ paddingRight: 48 }}
+                                />
+                                <View className="absolute right-3.5">
+                                    {isSearchingPlace ? (
+                                        <ActivityIndicator size="small" color={colors.accent} />
+                                    ) : (
+                                        <TouchableOpacity onPress={() => searchPlace(value ?? "")} hitSlop={10} accessibilityRole="button" accessibilityLabel="Search location">
+                                            <Ionicons name="search" size={20} color={colors.textMuted} />
+                                        </TouchableOpacity>
+                                    )}
+                                </View>
+                            </View>
                         )}
                     />
+                    {placeResults.length > 0 ? (
+                        <View className="overflow-hidden rounded-lg border border-border bg-elevated">
+                            {placeResults.map((place, index) => (
+                                <TouchableOpacity key={`${index}-${place.latitude},${place.longitude}`} onPress={() => pickPlace(place)} className={`flex-row items-center gap-2.5 px-3.5 py-2.5 ${index > 0 ? "border-t border-border" : ""}`}>
+                                    <Ionicons name="location-outline" size={16} color={colors.textMuted} />
+                                    <Text numberOfLines={2} className="flex-1 text-[13px] text-primary">
+                                        {place.label}
+                                    </Text>
+                                </TouchableOpacity>
+                            ))}
+                        </View>
+                    ) : null}
+                    {placeMessage ? <Text className="text-xs text-red-400">{placeMessage}</Text> : <Text className="text-xs text-muted">Search an address, or tap the map to drop a pin.</Text>}
                     <View className="mt-2 h-40 overflow-hidden rounded-lg">
                         <MapView
                             style={{ flex: 1 }}
@@ -289,9 +397,14 @@ export default function ItemEditScreen() {
                             onPress={async (event) => {
                                 const { latitude, longitude } = event.nativeEvent.coordinate;
                                 setPin({ latitude, longitude });
+                                setPinLabel(getValues("address") ?? "");
+                                setPlaceResults([]);
+                                setPlaceMessage("");
                                 const label = await reverseGeocode(latitude, longitude);
                                 if (label) {
                                     setValue("address", label);
+                                    setPinLabel(label);
+                                    lastPlaceSearch.current = label.trim();
                                 }
                             }}>
                             {pin ? <Marker coordinate={pin} /> : null}
