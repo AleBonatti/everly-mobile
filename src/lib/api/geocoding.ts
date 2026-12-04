@@ -10,13 +10,17 @@ export type GeocodeResult = {
     label: string;
 };
 
-export async function geocodeAddress(query: string): Promise<GeocodeResult | null> {
-    if (!query.trim()) return null;
+/**
+ * Searches places on OpenStreetMap's Nominatim. Called only on an explicit search (button, submit, leaving the field),
+ * never while typing: Nominatim's usage policy forbids autocomplete and allows about 1 request per second.
+ */
+export async function searchPlaces(query: string): Promise<GeocodeResult[]> {
+    if (!query.trim()) return [];
 
     const params = new URLSearchParams({
         q: query,
         format: "json",
-        limit: "1",
+        limit: "5",
     });
 
     const response = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
@@ -30,15 +34,12 @@ export async function geocodeAddress(query: string): Promise<GeocodeResult | nul
     }
 
     const results: NominatimResult[] = await response.json();
-    const first = results[0];
 
-    if (!first) return null;
-
-    return {
-        latitude: parseFloat(first.lat),
-        longitude: parseFloat(first.lon),
-        label: first.display_name,
-    };
+    return results.map((result) => ({
+        latitude: parseFloat(result.lat),
+        longitude: parseFloat(result.lon),
+        label: result.display_name,
+    }));
 }
 
 export async function reverseGeocode(latitude: number, longitude: number): Promise<string | null> {
