@@ -148,10 +148,11 @@ Build 4/5 also request `SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGRO
 **Where:** `app/index.tsx` — `ListEmptyComponent`.
 **Approach:** keep the current text, and add an **Add your first item** button that opens `/item/new`. Only show it for a truly empty list, not when filters or search return no results. For those, show something like "No items match your filters" with a way to clear them.
 
-### P11. Show "category name already exists" on the category screen 🔴
+### P11. Show "category name already exists" on the category screen ✅
 **Release:** 1.4.0, after `everly`'s `feature/render-db` is deployed.
 **Where:** `app/category/[id].tsx`.
 **Why:** the API will reject a duplicate category name (case-insensitive) with **409 "A category with this name already exists"**, enforced by a unique index in the new DB schema. The mobile screen should show that message instead of a generic error.
+**Done (2026-12-04):** on 409 the API's message is shown under the Name field (`setError`); other errors keep the "Could not save" alert. The web already showed the API message.
 
 ### P12. Database move to Render + images to AWS S3 ✅
 **Done (2026-12-03):** production runs on the Render Postgres instance (database `everly`, shared instance, main user) and stores pictures in AWS S3 (`eu-north-1`, `everlylist-images`; `everlylist-images-dev` for local). Started from scratch: no data or pictures copied from Supabase (test rows only). New schema (`varchar` lengths, CHECKs, case-insensitive unique email and category name, FK indexes) in a single `0000_init.sql`; 409 for duplicate category names. Smoke-tested on web and mobile; Play demo account recreated (Play Console → App content → **Sign-in details**). Checklist: `everly/docs/CUTOVER.md`.

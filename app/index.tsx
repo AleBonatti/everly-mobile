@@ -11,6 +11,7 @@ import { useAuth } from "../src/lib/auth/AuthContext";
 import { colors } from "../src/lib/theme";
 import { useDebouncedValue } from "../src/lib/useDebouncedValue";
 import { CategoryLabel, categoryBgTint } from "../src/components/CategoryLabel";
+import { PrimaryButton } from "../src/components/PrimaryButton";
 
 /** Category colour at ~60% opacity for the no-picture placeholder icon; muted grey without a category. */
 function placeholderIconColor(category: Category | undefined): string {
@@ -180,6 +181,13 @@ export default function Index() {
     }, [refreshUser]);
 
     const hasActiveFilters = selectedCategoryIds.length > 0 || showArchived;
+    const isFiltered = hasActiveFilters || debouncedSearch.length > 0;
+
+    function clearSearchAndFilters() {
+        setSearch("");
+        setSelectedCategoryIds([]);
+        setShowArchived(false);
+    }
 
     return (
         <View className="flex-1 bg-screen pt-16">
@@ -306,10 +314,19 @@ export default function Index() {
                         <View className="flex-1 items-center justify-center gap-2 px-6 py-16">
                             {itemsQuery.isError ? (
                                 <Text className="text-center text-red-400">Could not load your list. Pull down to try again.</Text>
+                            ) : isFiltered ? (
+                                <>
+                                    <Text className="text-lg text-emphasis">No matching items</Text>
+                                    <Text className="text-center text-sm text-muted">Nothing matches your search or filters.</Text>
+                                    <TouchableOpacity onPress={clearSearchAndFilters} className="mt-3 rounded-full bg-elevated px-4 py-2" accessibilityRole="button">
+                                        <Text className="text-[13px] font-semibold text-accent">Clear search and filters</Text>
+                                    </TouchableOpacity>
+                                </>
                             ) : (
                                 <>
                                     <Text className="text-lg text-emphasis">Your list is empty</Text>
                                     <Text className="text-center text-sm text-muted">Heard about a great restaurant, a trip worth taking, or a show you can&apos;t miss? Add it here so you never forget.</Text>
+                                    <PrimaryButton label="Add your first item" onPress={() => router.push("/item/new")} className="mt-4" />
                                 </>
                             )}
                         </View>
