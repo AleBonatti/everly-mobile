@@ -161,7 +161,7 @@ Build 4/5 also request `SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGRO
 
 See `docs/INFRA_MIGRATION.md`.
 
-### P13. Password fields with a show/hide (eye) button 🔴
+### P13. Password fields with a show/hide (eye) button ✅
 **Release:** 1.4.0 or later
 **Where:** new `src/components/PasswordInput.tsx`; used in `app/(auth)/login.tsx`, `register.tsx`, `forgot-password.tsx` (if it has password fields) and `app/settings.tsx` (change password, delete account).
 **Approach:** a thin wrapper around `FormInput` with `secureTextEntry` toggled by an Ionicons `eye-outline` / `eye-off-outline` button inside the field (with an accessibility label). Same props as `FormInput`, so screens just swap the component. Consider the same on the web (`everly`, `TextField`).
