@@ -38,7 +38,7 @@ export default function LoginScreen() {
     }
 
     return (
-        <AuthScreenLayout>
+        <AuthScreenLayout showBack>
             <Text className="mb-1 text-2xl font-bold text-emphasis">Welcome back</Text>
             <Text className="mb-[22px] text-sm text-secondary">Log in to see your list.</Text>
             <View className="w-full max-w-sm gap-[15px]">
@@ -57,7 +57,7 @@ export default function LoginScreen() {
                     <FormInput value={password} onChangeText={setPassword} maxLength={32} secureTextEntry autoCapitalize="none" placeholder="••••••••" />
                 </View>
 
-                {error ? <Text className="text-sm text-red-400">{error}</Text> : null}
+                {error ? <Text className="-mt-[9px] text-sm text-red-400">{error}</Text> : null}
 
                 <PrimaryButton onPress={onSubmit} isLoading={isSubmitting} label="Log in" className="mt-1" />
             </View>

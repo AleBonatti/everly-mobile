@@ -59,7 +59,7 @@ export default function ForgotPasswordScreen() {
                             <FormInput value={email} onChangeText={setEmail} maxLength={254} autoCapitalize="none" keyboardType="email-address" placeholder="you@example.com" />
                         </View>
 
-                        {error ? <Text className="text-sm text-red-400">{error}</Text> : null}
+                        {error ? <Text className="-mt-[9px] text-sm text-red-400">{error}</Text> : null}
 
                         <PrimaryButton onPress={onSubmit} isLoading={isSubmitting} label="Send reset link" />
                     </View>

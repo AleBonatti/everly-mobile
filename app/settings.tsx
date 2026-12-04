@@ -87,7 +87,7 @@ export default function SettingsScreen() {
         setIsDeletingAccount(true);
         try {
             await withMinDelay(deleteAccount(deletePassword));
-            router.replace("/(auth)/login");
+            router.replace("/(auth)/welcome");
         } catch (err) {
             if (err instanceof NetworkError) {
                 setDeleteError(err.message);

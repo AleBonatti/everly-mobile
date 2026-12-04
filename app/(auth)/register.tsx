@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "expo-router";
 import { Text, View } from "react-native";
+import { ApiError, NetworkError } from "../../src/lib/api/client";
 import { useAuth } from "../../src/lib/auth/AuthContext";
 import { FormInput } from "../../src/components/FormInput";
 import { PrimaryButton } from "../../src/components/PrimaryButton";
@@ -34,8 +35,13 @@ export default function RegisterScreen() {
         try {
             await register({ name, email, password });
         } catch (err) {
-            console.error("Register error:", err);
-            setError("That email may already be in use.");
+            if (err instanceof NetworkError || err instanceof ApiError) {
+                // Expected failures (offline, "Email already in use", validation): show the message, don't log.
+                setError(err.message);
+            } else {
+                console.error("Register error:", err);
+                setError("Something went wrong. Please try again.");
+            }
             setPassword("");
             setConfirmPassword("");
             setIsSubmitting(false);
@@ -43,7 +49,7 @@ export default function RegisterScreen() {
     }
 
     return (
-        <AuthScreenLayout>
+        <AuthScreenLayout showBack>
             <Text className="mb-1 text-2xl font-bold text-emphasis">Create your account</Text>
             <Text className="mb-[22px] text-sm text-secondary">Start your list of things worth doing.</Text>
 
@@ -68,7 +74,7 @@ export default function RegisterScreen() {
                     <FormInput value={confirmPassword} onChangeText={setConfirmPassword} maxLength={32} secureTextEntry autoCapitalize="none" placeholder="Repeat password" />
                 </View>
 
-                {error ? <Text className="text-sm text-red-400">{error}</Text> : null}
+                {error ? <Text className="-mt-[9px] text-sm text-red-400">{error}</Text> : null}
 
                 <PrimaryButton onPress={onSubmit} isLoading={isSubmitting} label="Create account" className="mt-1" />
             </View>
