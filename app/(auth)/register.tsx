@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 import { ApiError, NetworkError } from "../../src/lib/api/client";
 import { useAuth } from "../../src/lib/auth/AuthContext";
 import { FormInput } from "../../src/components/FormInput";
+import { PasswordInput } from "../../src/components/PasswordInput";
 import { PrimaryButton } from "../../src/components/PrimaryButton";
 import { AuthScreenLayout } from "../../src/components/AuthScreenLayout";
 
@@ -66,12 +67,12 @@ export default function RegisterScreen() {
 
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Password</Text>
-                    <FormInput value={password} onChangeText={setPassword} maxLength={32} secureTextEntry autoCapitalize="none" placeholder="At least 8 characters" />
+                    <PasswordInput value={password} onChangeText={setPassword} maxLength={32} placeholder="At least 8 characters" />
                 </View>
 
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Confirm password</Text>
-                    <FormInput value={confirmPassword} onChangeText={setConfirmPassword} maxLength={32} secureTextEntry autoCapitalize="none" placeholder="Repeat password" />
+                    <PasswordInput value={confirmPassword} onChangeText={setConfirmPassword} maxLength={32} placeholder="Repeat password" />
                 </View>
 
                 {error ? <Text className="-mt-[9px] text-sm text-red-400">{error}</Text> : null}

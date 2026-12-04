@@ -4,6 +4,7 @@ import { ApiError, NetworkError } from "../../src/lib/api/client";
 import { Text, View } from "react-native";
 import { useAuth } from "../../src/lib/auth/AuthContext";
 import { FormInput } from "../../src/components/FormInput";
+import { PasswordInput } from "../../src/components/PasswordInput";
 import { PrimaryButton } from "../../src/components/PrimaryButton";
 import { AuthScreenLayout } from "../../src/components/AuthScreenLayout";
 
@@ -54,7 +55,7 @@ export default function LoginScreen() {
                             <Text className="text-sm text-accent">Forgot password?</Text>
                         </Link>
                     </View>
-                    <FormInput value={password} onChangeText={setPassword} maxLength={32} secureTextEntry autoCapitalize="none" placeholder="••••••••" />
+                    <PasswordInput value={password} onChangeText={setPassword} maxLength={32} placeholder="••••••••" />
                 </View>
 
                 {error ? <Text className="-mt-[9px] text-sm text-red-400">{error}</Text> : null}

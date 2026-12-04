@@ -131,7 +131,7 @@ See `docs/INFRA_MIGRATION.md` for the analysis and the step-by-step plan. In sho
 **Release:** 1.4.0 or later.
 Build 4/5 also request `SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `USE_BIOMETRIC` / `USE_FINGERPRINT`, probably added by libraries. Block the ones you've confirmed aren't needed via `android.blockedPermissions` in `app.config.js` (same mechanism as `ACCESS_FINE_LOCATION` in 1.3.0), then test login, photos and maps from a Play install.
 
-### P9. Welcome screen before login/registration 🔴
+### P9. Welcome screen before login/registration ✅
 **Release:** 1.4.0
 **Why:** a new user (or tester) lands straight on the login form with no idea what the app is. The web app has an intro page; mobile has nothing.
 **Approach:**
