@@ -4,6 +4,8 @@ How the closed-testing requirement works for this app, and how to find the teste
 
 Google Play Console's UI moves around from time to time — menu names below are what it showed in December 2026.
 
+**Status (2026-12-04):** closed test set up and sent for review: release 1.4.0 (version code 6), testers via the Google Group `everly-testers@googlegroups.com`, feedback to the developer Gmail. Waiting for Google's approval before sending invites. Build 6 is also on Internal testing, verified on the S25.
+
 ---
 
 ## 1. Why this is needed
@@ -37,16 +39,21 @@ Play Console → **Test and release → Testing → Closed testing** → "Closed
 1. **Countries / regions** tab: add the countries your testers are in.
 2. **Testers** tab: choose how testers are listed:
    - **Email lists** (simplest for people you know): create a list and paste in the Gmail addresses testers use on their Android phone.
-   - **Google Groups** (better for strangers): a free mailing list at groups.google.com. You add the group's address (`…@googlegroups.com`) as the tester list, and anyone who joins the group can opt in. You never have to collect email addresses yourself.
+   - **Google Groups** (better for strangers): a free mailing list at groups.google.com. You add the group's address (`…@googlegroups.com`) as the tester list, and anyone who joins the group can opt in. You never have to collect email addresses yourself. In the "Email addresses" field enter **only the group's address**, not the members'. Group settings: "Who can join" = anyone on the web; posting and member list = owners/managers only.
    - Also fill in the **feedback URL or email**.
 3. **Releases** tab → **Create new release** → **Add from library** → pick the bundle (reuse one already uploaded to Internal testing; never re-upload the same version code) → release notes → **Next** → check **Preview and confirm** for errors → **Save**.
-4. **Publishing overview** → **Send changes for review**. Leave **Managed publishing** off, otherwise approved changes wait for a manual publish.
+   - If the track already has a **draft** release, use **Edit release** instead: remove the old bundle, add the new one.
+   - **Release name** is internal only (e.g. `1.4.0 (6)`). **Release notes** keep the language tags: `<en-US>…</en-US>`, max 500 characters per language.
+   - A newer release replaces the older one on the track; no need to remove it.
+4. **Publishing overview** → **Send changes for review**. Leave **Managed publishing** off, otherwise approved changes wait for a manual publish. Anything saved afterwards (e.g. tester settings) collects there again as "Submit N changes for review": submit those too.
 
 Review typically takes a few hours to a few days.
 
 ## 4. What each tester has to do
 
-After approval, the **Testers** tab shows an **opt-in link**. Send it to testers with these steps:
+The **Testers** tab shows the join links from the start, but they're only useful after Google approves the release: before that, nothing can be installed. Share them only once the release shows as available to testers.
+
+Two links are shown: **Join on the web** (works in any browser, phone or computer: share this one) and **Join on Android** (opens the Play Store app, works only when tapped on an Android phone). Send testers the Google Group link plus the "Join on the web" link, with these steps:
 
 1. (Google Group only) Join the group.
 2. Open the opt-in link **signed in with the same Google account** used on their Android phone, and tap "Become a tester".
@@ -54,6 +61,38 @@ After approval, the **Testers** tab shows an **opt-in link**. Send it to testers
 4. **Stay opted in and keep the app installed for at least 14 days**, ideally opening it a few times.
 
 Requirements for testers: an **Android** phone (iPhone users don't count) and a Google account. No technical knowledge needed.
+
+### Invite message templates
+
+Italian (friends and family):
+
+> Ciao! Ho creato un'app, **Everly**: una lista personale di posti da visitare, ristoranti da provare, film da vedere... tutte quelle cose che diciamo "prima o poi" e poi dimentichiamo.
+>
+> Per pubblicarla su Google Play mi servono persone che la provino per **14 giorni**. Ti chiedo 5 minuti:
+>
+> 1. Entra nel gruppo dei tester: [link gruppo Google]
+> 2. Apri questo link e tocca "Diventa un tester": [link "Join on the web"]
+> 3. Installa Everly dal Play Store (c'è il link nella stessa pagina)
+> 4. **Tienila installata per almeno 14 giorni.** Se la apri ogni tanto è ancora meglio!
+>
+> Usa lo stesso account Google che hai sul telefono. Serve un telefono **Android** (con iPhone purtroppo non si può ancora).
+>
+> Quando hai fatto mandami un "fatto" 👍 Qualsiasi commento o problema è benvenuto. Grazie mille!
+
+English (test-exchange communities):
+
+> **[Test exchange] Everly: a personal list for places and things to do**
+>
+> Everly is a simple list app for the stuff you mean to do "someday": restaurants to try, places to visit, movies to watch. It has categories, priorities, map pins and photos.
+>
+> I need closed testers for Google Play's 14-day requirement. **I'll test your app back**: drop your link in the comments or DM me.
+>
+> 1. Join the group: [Google Group link]
+> 2. Opt in: [Join on the web link]
+> 3. Install from Play (link on the opt-in page)
+> 4. Keep it installed for 14 days. Feedback is very welcome!
+
+Keep the swaps you promise: install their apps and keep them for 14 days too.
 
 ## 5. Finding testers
 
