@@ -82,12 +82,12 @@ export type UpdateCategoryInput = z.infer<typeof updateCategoryInputSchema>;
 export const createItemInputSchema = z.object({
     categoryId: z.uuid(),
     title: z.string().min(1, "Title is required").max(100),
-    description: z.string().max(280).optional(),
+    description: z.string().max(280).nullish(),
     notes: z.string().max(2000).optional(),
     imageUrl: z.url().optional(),
-    latitude: z.number().min(-90).max(90).optional(),
-    longitude: z.number().min(-180).max(180).optional(),
-    locationLabel: z.string().max(500).optional(),
+    latitude: z.number().min(-90).max(90).nullish(),
+    longitude: z.number().min(-180).max(180).nullish(),
+    locationLabel: z.string().max(500).nullish(),
     importance: z.number().int().min(1).max(5).optional(),
 });
 export type CreateItemInput = z.infer<typeof createItemInputSchema>;

@@ -69,8 +69,9 @@ Dev-only note: a dev build stuck on the splash screen means Metro is unreachable
 **Approach:** same as mobile: let the user pick a picture in the create form and keep it in the form's state (with a local preview); on Save, create the item, then upload the picture to the new item's ID. If the upload fails, the item is still saved: show an error and leave the modal on the saved item so the user can retry. No API change.
 
 
-### F6. An item's location can't be removed 🔴
-**Release:** 1.4.x or later
+### F6. An item's location can't be removed ✅
+**Release:** 1.4.1
+**Done:** shared schema `.nullish()` on `description`, `latitude`, `longitude`, `locationLabel` (null = clear, missing = unchanged; API test added). Mobile: ⓧ clear button in the Location field, empty location/description saved as null (also fixes old coordinates kept with new unmatched text; the description couldn't be cleared either). Web: "Remove pin" link under the map; also fixed the Category/Importance label spacing (`<legend>` ignores flex gap).
 **Repos:** `everly` (shared schema) + `everly-mobile` + web.
 **Problem:** clearing the Location field when editing doesn't remove the saved location. The update only changes fields that are sent, and the schema doesn't accept `null` for `latitude`, `longitude` and `locationLabel` (`updateItemInputSchema` is `createItemInputSchema.partial()`), so there's no way to say "remove it".
 **Approach:**

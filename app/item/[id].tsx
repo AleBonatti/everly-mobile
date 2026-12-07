@@ -172,6 +172,15 @@ export default function ItemEditScreen() {
         }
     }
 
+    function clearLocation() {
+        setValue("address", "");
+        setPin(null);
+        setPinLabel("");
+        setPlaceResults([]);
+        setPlaceMessage("");
+        lastPlaceSearch.current = "";
+    }
+
     function pickPlace(place: GeocodeResult) {
         setValue("address", place.label);
         lastPlaceSearch.current = place.label.trim();
@@ -183,11 +192,12 @@ export default function ItemEditScreen() {
         try {
             await withMinDelay(
                 (async () => {
-                    let latitude: number | undefined;
-                    let longitude: number | undefined;
-                    let locationLabel: string | undefined;
+                    // null (not undefined) so an emptied field clears the saved location on update.
+                    let latitude: number | null = null;
+                    let longitude: number | null = null;
+                    let locationLabel: string | null = null;
 
-                    const address = values.address && values.address.trim() ? values.address : undefined;
+                    const address = values.address && values.address.trim() ? values.address : null;
 
                     if (pin && (values.address ?? "") === pinLabel) {
                         // The pin still matches the text in the field.
@@ -211,7 +221,7 @@ export default function ItemEditScreen() {
 
                     const payload = {
                         title: values.title,
-                        description: values.description || undefined,
+                        description: values.description || null,
                         categoryId: values.categoryId,
                         importance: values.importance,
                         latitude,
@@ -358,9 +368,14 @@ export default function ItemEditScreen() {
                                     returnKeyType="search"
                                     placeholder="e.g. Kyoto, Japan"
                                     maxLength={500}
-                                    style={{ paddingRight: 48 }}
+                                    style={{ paddingRight: value ? 80 : 48 }}
                                 />
-                                <View className="absolute right-3.5">
+                                <View className="absolute right-3.5 flex-row items-center gap-3">
+                                    {value && !isSearchingPlace ? (
+                                        <TouchableOpacity onPress={clearLocation} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear location">
+                                            <Ionicons name="close-circle" size={20} color={colors.textMuted} />
+                                        </TouchableOpacity>
+                                    ) : null}
                                     {isSearchingPlace ? (
                                         <ActivityIndicator size="small" color={colors.accent} />
                                     ) : (
