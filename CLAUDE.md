@@ -30,7 +30,8 @@ React Native app for Everly (a personal list of places and things to do). The ba
 ## Working together
 - Explain every code change (what, where, why) before writing it.
 - The user runs installs, builds, git commits/pushes and merges; give the commands. Read-only inspection is fine.
-- Git Flow: `feature/*` → `develop` → `release/*` → `main`.
+- Git Flow: `feature/*` → `develop` → `release/*` → `main`. The user works in **GitKraken**, not the git CLI: describe git steps so they map to GitKraken actions. After a release, check for unpushed tags and leftover remote `release/*` branches (checklist in `docs/BUILD_COMMANDS.md`).
+- Commit messages: subject line **72 characters max**.
 - When recommending an external service, list every production prerequisite (domain/DNS, cost, limits) up front.
 
 ## Docs

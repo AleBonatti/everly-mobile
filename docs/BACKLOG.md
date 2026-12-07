@@ -70,7 +70,7 @@ Dev-only note: a dev build stuck on the splash screen means Metro is unreachable
 
 
 ### F6. An item's location can't be removed ✅
-**Release:** 1.4.1
+**Release:** 1.4.1 (2026-12-07; API deployed first)
 **Done:** shared schema `.nullish()` on `description`, `latitude`, `longitude`, `locationLabel` (null = clear, missing = unchanged; API test added). Mobile: ⓧ clear button in the Location field, empty location/description saved as null (also fixes old coordinates kept with new unmatched text; the description couldn't be cleared either). Web: "Remove pin" link under the map; also fixed the Category/Importance label spacing (`<legend>` ignores flex gap).
 **Repos:** `everly` (shared schema) + `everly-mobile` + web.
 **Problem:** clearing the Location field when editing doesn't remove the saved location. The update only changes fields that are sent, and the schema doesn't accept `null` for `latitude`, `longitude` and `locationLabel` (`updateItemInputSchema` is `createItemInputSchema.partial()`), so there's no way to say "remove it".

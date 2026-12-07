@@ -4,7 +4,7 @@ How the closed-testing requirement works for this app, and how to find the teste
 
 Google Play Console's UI moves around from time to time — menu names below are what it showed in December 2026.
 
-**Status (2026-12-04):** closed test set up and sent for review: release 1.4.0 (version code 6), testers via the Google Group `everly-testers@googlegroups.com`, feedback to the developer Gmail. Waiting for Google's approval before sending invites. Build 6 is also on Internal testing, verified on the S25.
+**Status (2026-12-07):** closed test set up and sent for review on 2026-12-04: release 1.4.0 (version code 6), testers via the Google Group `everly-testers@googlegroups.com`, feedback to the developer Gmail. Still waiting for Google's approval before sending invites. 1.4.1 (version code 7, F6: clearing an item's location/description) is building: Internal testing first, then the closed track as the update during the 14 days.
 
 ---
 
