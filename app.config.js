@@ -64,7 +64,16 @@ export default {
                     apiKey: process.env.GOOGLE_MAPS_API_KEY,
                 },
             },
-            blockedPermissions: "android.permission.ACCESS_FINE_LOCATION",
+            // Added by libraries/template but not used by Everly (P8). Keep CAMERA, WAKE_LOCK, ACCESS_NETWORK_STATE.
+            blockedPermissions: [
+                "android.permission.ACCESS_FINE_LOCATION",
+                "android.permission.SYSTEM_ALERT_WINDOW",
+                "android.permission.VIBRATE",
+                "android.permission.USE_BIOMETRIC",
+                "android.permission.USE_FINGERPRINT",
+                "android.permission.RECEIVE_BOOT_COMPLETED",
+                "android.permission.FOREGROUND_SERVICE",
+            ],
         },
         web: {
             favicon: "./assets/favicon.png",

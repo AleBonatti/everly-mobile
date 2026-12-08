@@ -138,8 +138,9 @@ See `docs/INFRA_MIGRATION.md` for the analysis and the step-by-step plan. In sho
 - the remaining risk is Supabase pausing after a week without activity;
 - Vercel doesn't sleep.
 
-### P8. Remove Android permissions Everly doesn't need 🔴
-**Release:** 1.4.0 or later.
+### P8. Remove Android permissions Everly doesn't need ✅
+**Release:** next build after 1.4.1.
+**Done (2026-12-08):** `android.blockedPermissions` in `app.config.js` now blocks `SYSTEM_ALERT_WINDOW` and `VIBRATE` (Expo template), `USE_BIOMETRIC`/`USE_FINGERPRINT` (`expo-secure-store`, biometrics not used), `RECEIVE_BOOT_COMPLETED`/`FOREGROUND_SERVICE` (WorkManager via `react-native-maps`, only for cached custom tiles). Kept: `CAMERA` (Take photo), `WAKE_LOCK`, `ACCESS_NETWORK_STATE`. Verified on the S25 dev build (login persists, camera + library, map + pin). Dev builds still show `SYSTEM_ALERT_WINDOW` from the debug-only manifest; Play builds don't. To confirm on the next Play build's permission list.
 Build 4/5 also request `SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `USE_BIOMETRIC` / `USE_FINGERPRINT`, probably added by libraries. Block the ones you've confirmed aren't needed via `android.blockedPermissions` in `app.config.js` (same mechanism as `ACCESS_FINE_LOCATION` in 1.3.0), then test login, photos and maps from a Play install.
 
 ### P9. Welcome screen before login/registration ✅
