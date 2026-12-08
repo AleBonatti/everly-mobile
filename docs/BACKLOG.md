@@ -130,7 +130,8 @@ Dev-only note: a dev build stuck on the splash screen means Metro is unreachable
 - **Spinner:** a small `ActivityIndicator` at the right of the field while waiting for the debounce (`search !== debouncedSearch`) or while the query is fetching (`isFetching`).
 - **Clear button:** an `Ionicons` `close-circle` at the right when `search` isn't empty. It sets `search` to `""`. The spinner replaces it while loading.
 
-### P7. Hosting: remove free-tier sleeps 🔴
+### P7. Hosting: remove free-tier sleeps ✅
+**Done:** nothing sleeps any more: Render API on a paid plan (2026-12-02), Supabase removed with the cutover (P12, 2026-12-03), Vercel doesn't sleep.
 **Release:** before the Play production launch.
 See `docs/INFRA_MIGRATION.md` for the analysis and the step-by-step plan. In short:
 - the Render API is already on a paid plan (confirmed 2026-12-02), so it doesn't sleep;
