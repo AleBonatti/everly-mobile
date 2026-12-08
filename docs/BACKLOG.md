@@ -63,7 +63,8 @@ Status legend: 🔴 open · 🟡 in progress · ✅ done
 
 Dev-only note: a dev build stuck on the splash screen means Metro is unreachable (port 8081 not forwarded), which can't be handled in app code. See `docs/BUILD_COMMANDS.md` → "Phone over USB: port forwarding".
 
-### F5. Web: can't add a picture to a new item until it's saved 🔴
+### F5. Web: can't add a picture to a new item until it's saved ✅
+**Done (2026-12-08):** the picked picture is kept with a preview and uploaded right after the item is created; if the upload fails the modal switches to the saved item with a retry message. Deployed (web only, no API change).
 **Repo:** `everly` (web), `apps/web/src/components/ItemModal.tsx`.
 **Problem:** when creating an item, the picture area only says "Save the item first to add a photo": the upload needs the item's ID (`POST /items/:id/image`), which doesn't exist yet. The mobile app already lets you pick a picture on the first save.
 **Approach:** same as mobile: let the user pick a picture in the create form and keep it in the form's state (with a local preview); on Save, create the item, then upload the picture to the new item's ID. If the upload fails, the item is still saved: show an error and leave the modal on the saved item so the user can retry. No API change.
@@ -181,6 +182,31 @@ See `docs/INFRA_MIGRATION.md`.
 ---
 
 ## Ideas
+
+### I7. Item reminders (mobile only) — needs analysis
+**What:** on each item, the user can set a reminder: **one-off** (e.g. "remind me on 24-12-2026") or **repeating** (e.g. "every two weeks"). The notification appears on the phone; tapping it opens the item.
+**Main decision: local vs server push.**
+- **Local scheduled notifications** (`expo-notifications`, scheduled by the app on the device): no server, no push service, free, works offline. Fits user-chosen dates/intervals well. Downside: reminders live on that phone only (lost on reinstall/new phone unless also saved in the API and re-scheduled at login).
+- **Server push** (push tokens + a scheduler on the API + Expo Push Service/FCM): survives reinstalls and could notify on other events, but needs a job runner on Render, token storage, and more moving parts.
+- Likely start: local notifications, with the reminder settings saved on the item in the API so they can be re-scheduled.
+**Open questions:**
+- Android 13+ asks for the notification permission at runtime: when to ask (first time a reminder is set).
+- `expo-notifications` adds permissions, likely including `RECEIVE_BOOT_COMPLETED` (re-schedule after a reboot), which P8 just blocked: it has to be unblocked for this.
+- Exact-time alarms are restricted on Android 14 / Play policy; date reminders probably don't need minute precision.
+- Repeat options to offer (daily / weekly / every N weeks / monthly) and what `expo-notifications` triggers support.
+- Data model: fields on `items` or a separate `reminders` table (shared schema, migration, web shows them read-only or not at all?).
+- Store listing / Data safety: local notifications don't change Data safety; server push would add a device identifier.
+
+### I8. Error notifications in a Slack channel — needs analysis
+**What:** errors are posted to a dedicated Slack channel, so problems are noticed without reading Render logs (e.g. the SMTP password issue of 2026-12-08).
+**Options:**
+- **API only, Slack incoming webhook:** Fastify's error handler (and failures like `sendEmail`) posts a short message to a webhook URL. Free (Slack free workspace + incoming webhook), small change, webhook URL as a Render env var (secret).
+- **Mobile and web errors too:** either send them to a small API endpoint that forwards to Slack, or use an error tracker (e.g. Sentry: free tier, Slack integration; check which plan includes Slack before choosing).
+**Open questions / prerequisites:**
+- Slack workspace + channel + incoming webhook (free).
+- Throttling: an error loop could flood the channel and hit Slack's rate limit (~1 message/second per webhook); group or limit repeats.
+- Privacy: never post passwords, tokens or item content; user ID and route are enough.
+- Which errors: 5xx and failed emails/uploads yes; 4xx (validation, wrong password) no.
 
 ### I6. Onboarding carousel
 2–4 swipeable intro cards on first launch (one benefit each, Skip button), stored as "seen" on the device. Only worth it if testers still find the app unclear after P9 and P10.
