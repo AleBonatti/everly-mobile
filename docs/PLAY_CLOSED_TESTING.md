@@ -4,7 +4,9 @@ How the closed-testing requirement works for this app, and how to find the teste
 
 Google Play Console's UI moves around from time to time — menu names below are what it showed in December 2026.
 
-**Status (2026-12-07):** closed test set up and sent for review on 2026-12-04: release 1.4.0 (version code 6), testers via the Google Group `everly-testers@googlegroups.com`, feedback to the developer Gmail. Still waiting for Google's approval before sending invites. 1.4.1 (version code 7, F6: clearing an item's location/description) is building: Internal testing first, then the closed track as the update during the 14 days.
+**Status (2026-12-07):** closed test **live since 2026-12-04** (approved within a day, no email from Google): release 1.4.0 (version code 6) "Available to selected testers", testers via the Google Group `everly-testers@googlegroups.com`. Invites being sent from 2026-12-07. 1.4.1 (version code 7) goes to the closed track after the Internal check.
+
+How to tell a release is approved: Publishing overview lists nothing "In review" (just "Last published on …"), and the track's Releases tab shows "Available to selected testers". Don't wait for an email.
 
 ---
 
@@ -85,11 +87,13 @@ English (test-exchange communities):
 >
 > Everly is a simple list app for the stuff you mean to do "someday": restaurants to try, places to visit, movies to watch. It has categories, priorities, map pins and photos.
 >
+> This is my **first mobile app**, built as a solo side project, so please be kind 🙂 Honest feedback is very welcome, even small things: what's confusing, what's missing, what breaks.
+>
 > I need closed testers for Google Play's 14-day requirement. **I'll test your app back**: drop your link in the comments or DM me.
 >
 > 1. Join the group: [Google Group link]
 > 2. Opt in: [Join on the web link]
-> 3. Install from Play (link on the opt-in page)
+> 3. Install from the link on the opt-in page (the app won't show up in Play Store search yet)
 > 4. Keep it installed for 14 days. Feedback is very welcome!
 
 Keep the swaps you promise: install their apps and keep them for 14 days too.
