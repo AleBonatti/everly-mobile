@@ -212,7 +212,8 @@ See `docs/INFRA_MIGRATION.md`.
 2–4 swipeable intro cards on first launch (one benefit each, Skip button), stored as "seen" on the device. Only worth it if testers still find the app unclear after P9 and P10.
 
 
-### I1. Category-specific icons
+### I1. Category-specific icons ✅
+**Done (2026-12-09, 1.4.2):** nullable `categories.icon` (14 keys + default price tag; existing categories stay null), icon picker on web and mobile, icons in category lists, chips and pictureless item cards; mobile cards show an icon badge instead of the category name. Starter categories: Food → food, Travel → travel, Free time → landscape. Same release: "Show archived" now shows active + archived (API), mobile category filter as multi-select chips, filters panel clears the bottom bar, capitals on name/title fields.
 Each category gets its own icon (e.g. fork & knife for restaurants, plane for travel), shown in place of P4's generic icon. Needs:
 - an `icon` column on `categories` (DB migration);
 - API and shared-schema changes;
