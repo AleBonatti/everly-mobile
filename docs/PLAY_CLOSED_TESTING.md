@@ -4,7 +4,7 @@ How the closed-testing requirement works for this app, and how to find the teste
 
 Google Play Console's UI moves around from time to time — menu names below are what it showed in December 2026.
 
-**Status (2026-12-08):** closed test live since 2026-12-04 (1.4.0, version code 6), testers via the Google Group `everly-testers@googlegroups.com`. **12 testers opted in as of 2026-12-08**: earliest possible end of the 14 days around 2026-12-22, if nobody drops out. Still recruiting a few more as a buffer. Next: 1.4.1 (version code 7) to the closed track as the mid-test update; keep feedback notes for the production questionnaire.
+**Status (2026-12-08):** closed test live since 2026-12-04 (1.4.0, version code 6), testers via the Google Group `everly-testers@googlegroups.com`. **12 testers opted in as of 2026-12-08**: earliest possible end of the 14 days around 2026-12-22, if nobody drops out. Still recruiting a few more as a buffer. 1.4.1 (version code 7) was never put on the closed track; **1.4.2** (2026-12-09: category icons, multi-select filters, "Show archived" fix, F6, name capitals, P8 permissions) goes there instead as the mid-test update, after the Internal check. Keep feedback notes for the production questionnaire.
 
 How to tell a release is approved: Publishing overview lists nothing "In review" (just "Last published on …"), and the track's Releases tab shows "Available to selected testers". Don't wait for an email.
 

@@ -226,7 +226,10 @@ Build both platforms at once with `--platform all`.
 ### Release checklist (Git Flow, done in GitKraken)
 
 1. Finish the feature into `develop`, then start `release/x.y.z` from `develop`.
-2. On the release branch, bump the version in `app.config.js`, `package.json` and `package-lock.json` (`npm version x.y.z --no-git-tag-version` does both npm files), commit.
+2. On the release branch, bump the version in **all three** files, then commit:
+   - `app.config.js` → `version: "x.y.z"`: **this is the version users see** (Play, Settings → Apps). `npm version` does not touch it.
+   - `package.json` + `package-lock.json`: `npm version x.y.z --no-git-tag-version`.
+   - Check before finishing: `grep version: app.config.js`.
 3. Finish the release: merges into `main` and `develop`, creates the tag `x.y.z`.
 4. Push `main` and `develop`.
 5. **Push the tag**: GitKraken doesn't push tags with branches. Left panel → Tags → right-click `x.y.z` → Push to origin. (CLI: `git push origin --tags`.)
@@ -234,6 +237,14 @@ Build both platforms at once with `--platform all`.
 7. If the release needs a new API, merge and deploy `everly` first.
 8. `eas build --platform android --profile production`, then `eas submit --platform android --profile production`.
 9. Play Console: release on Internal testing, check on the S25, then add the same build to the closed track (Add from library).
+
+**Version name vs version code:** the version name (`x.y.z`) comes from `app.config.js` and is what people see. The version code (an integer) is set by EAS (`autoIncrement`, tracked remotely) and goes up by one on every production build, even cancelled ones; Play only requires it to increase.
+
+**Fixing a release finished with a mistake** (e.g. 1.4.2: `app.config.js` still said 1.4.1, caught while the build was running):
+1. Cancel the build (`eas build:cancel` or the EAS dashboard).
+2. Commit the fix on `main`, push; merge `main` into `develop`, push.
+3. Move the tag: delete `x.y.z` locally **and** on origin, create it again on the fixed `main` commit, push it.
+4. Build again (the version code skips a number: harmless).
 
 ## Linting and type-checking (no build needed)
 
