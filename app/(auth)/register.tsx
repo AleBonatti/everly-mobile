@@ -57,7 +57,7 @@ export default function RegisterScreen() {
             <View className="w-full max-w-sm gap-[15px]">
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Name</Text>
-                    <FormInput value={name} onChangeText={setName} maxLength={100} placeholder="Maya Chen" />
+                    <FormInput value={name} onChangeText={setName} maxLength={100} placeholder="Maya Chen" autoCapitalize="words" />
                 </View>
 
                 <View className="gap-1.5">

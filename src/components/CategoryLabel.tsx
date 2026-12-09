@@ -1,21 +1,8 @@
-import { Text, View } from "react-native";
-
-// Lighter text shades of the category palette, readable on the label's dark background.
-// Written out in full because NativeWind only picks up class names it can see in the source.
-const CATEGORY_COLOR_TEXT: Record<string, string> = {
-    "#ef4444": "text-red-400",
-    "#f97316": "text-orange-400",
-    "#f59e0b": "text-amber-400",
-    "#22c55e": "text-green-400",
-    "#14b8a6": "text-teal-400",
-    "#3b82f6": "text-blue-400",
-    "#a855f7": "text-purple-400",
-    "#ec4899": "text-pink-400",
-};
-
-export function categoryTextClass(color: string): string {
-    return CATEGORY_COLOR_TEXT[color] ?? "text-neutral-400";
-}
+import { View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import type { CategoryIcon } from "../lib/api/schemas";
+import { categoryIconName } from "../lib/categoryIcons";
+import { colors } from "../lib/theme";
 
 /** Category colour at ~20% opacity, used as the background of cards without a picture. */
 export function categoryBgTint(color: string): string {
@@ -23,19 +10,17 @@ export function categoryBgTint(color: string): string {
 }
 
 type CategoryLabelProps = {
-    name: string | undefined;
+    icon: CategoryIcon | null | undefined;
     color: string | undefined;
     variant: "list" | "grid";
 };
 
-/** Dark chip with the category name, laid over the top of a card's picture or placeholder. */
-export function CategoryLabel({ name, color, variant }: CategoryLabelProps) {
+/** Small dark badge with the category icon, laid over the top-left corner of a card's picture. */
+export function CategoryLabel({ icon, color, variant }: CategoryLabelProps) {
     const isGrid = variant === "grid";
     return (
-        <View className={`absolute rounded bg-black/70 py-1 ${isGrid ? "left-1.5 right-1.5 top-1.5" : "left-1 right-1 top-1"}`}>
-            <Text numberOfLines={1} className={`text-center text-xs ${isGrid ? "font-semibold uppercase tracking-wide" : "lowercase"} ${categoryTextClass(color ?? "")}`}>
-                {name ?? "Uncategorized"}
-            </Text>
+        <View className={`absolute rounded-full bg-black/70 ${isGrid ? "left-1.5 top-1.5 p-1.5" : "left-1 top-1 p-1"}`}>
+            <Ionicons name={categoryIconName(icon)} size={isGrid ? 16 : 14} color={color ?? colors.textMuted} />
         </View>
     );
 }

@@ -287,7 +287,7 @@ export default function ItemEditScreen() {
 
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Title</Text>
-                    <Controller control={control} name="title" render={({ field: { value, onChange } }) => <FormInput value={value} onChangeText={onChange} placeholder="e.g. Try the tasting menu at Lumen" maxLength={100} />} />
+                    <Controller control={control} name="title" render={({ field: { value, onChange } }) => <FormInput value={value} onChangeText={onChange} placeholder="e.g. Try the tasting menu at Lumen" maxLength={100} autoCapitalize="sentences" />} />
                     {errors.title ? <Text className="text-xs text-red-400">{errors.title.message}</Text> : null}
                 </View>
 
@@ -321,7 +321,7 @@ export default function ItemEditScreen() {
                         render={({ field: { value, onChange } }) => (
                             <View className="flex-row flex-wrap gap-1.5">
                                 {(categoriesQuery.data ?? []).map((category) => (
-                                    <CategoryChip key={category.id} label={category.name} color={category.color} active={value === category.id} onPress={() => onChange(category.id)} />
+                                    <CategoryChip key={category.id} label={category.name} color={category.color} icon={category.icon} active={value === category.id} onPress={() => onChange(category.id)} />
                                 ))}
                             </View>
                         )}

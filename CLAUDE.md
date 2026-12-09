@@ -24,8 +24,9 @@ React Native app for Everly (a personal list of places and things to do). The ba
 
 ## Conventions
 - Input limits: hardcoded inline (`.max(100)`, `maxLength={100}`), no shared constants. Same numbers as the DB `varchar` lengths in `../everly`.
-- Text inputs: `spellCheck={false} autoCorrect={false} autoCapitalize="none"` (defaults in `FormInput`; set them by hand on a plain `TextInput`).
+- Text inputs: `spellCheck={false} autoCorrect={false} autoCapitalize="none"` (defaults in `FormInput`; set them by hand on a plain `TextInput`). Exceptions: person name `autoCapitalize="words"`; category name and item title `"sentences"`.
 - Keep changes small and simple; no extra abstractions for small features.
+- No Prettier config in this repo (formatting comes from the editor: 4 spaces, long lines): don't run `npx prettier --write` here, it reformats whole files with the defaults.
 
 ## Working together
 - Explain every code change (what, where, why) before writing it.

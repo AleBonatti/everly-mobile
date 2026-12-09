@@ -60,10 +60,17 @@ export const CATEGORY_COLORS = ["#ef4444", "#f97316", "#f59e0b", "#22c55e", "#14
 export const categoryColorSchema = z.enum(CATEGORY_COLORS);
 export type CategoryColor = z.infer<typeof categoryColorSchema>;
 
+// Icon keys (mirror of ../everly/packages/shared); drawn via src/lib/categoryIcons.ts. null = default icon.
+export const CATEGORY_ICONS = ["sport", "food", "landscape", "camera", "car", "sun", "star", "instagram", "world", "calendar", "music", "film", "travel", "book"] as const;
+
+export const categoryIconSchema = z.enum(CATEGORY_ICONS);
+export type CategoryIcon = z.infer<typeof categoryIconSchema>;
+
 export const categorySchema = z.object({
     id: z.uuid(),
     name: z.string(),
     color: categoryColorSchema,
+    icon: categoryIconSchema.nullable(),
     isDefault: z.boolean(),
 });
 export type Category = z.infer<typeof categorySchema>;
@@ -71,6 +78,7 @@ export type Category = z.infer<typeof categorySchema>;
 export const createCategoryInputSchema = z.object({
     name: z.string().min(1, "Name is required").max(50),
     color: categoryColorSchema,
+    icon: categoryIconSchema.nullish(),
 });
 export type CreateCategoryInput = z.infer<typeof createCategoryInputSchema>;
 
