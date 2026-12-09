@@ -4,7 +4,7 @@ How the closed-testing requirement works for this app, and how to find the teste
 
 Google Play Console's UI moves around from time to time — menu names below are what it showed in December 2026.
 
-**Status (2026-12-08):** closed test live since 2026-12-04 (1.4.0, version code 6), testers via the Google Group `everly-testers@googlegroups.com`. **12 testers opted in as of 2026-12-08**: earliest possible end of the 14 days around 2026-12-22, if nobody drops out. Still recruiting a few more as a buffer. 1.4.1 (version code 7) was never put on the closed track; **1.4.2** (2026-12-09: category icons, multi-select filters, "Show archived" fix, F6, name capitals, P8 permissions) goes there instead as the mid-test update, after the Internal check. Keep feedback notes for the production questionnaire.
+**Status (2026-12-08):** closed test live since 2026-12-04 (1.4.0, version code 6), testers via the Google Group `everly-testers@googlegroups.com`. **12 testers opted in as of 2026-12-08**: earliest possible end of the 14 days around 2026-12-22, if nobody drops out. Still recruiting a few more as a buffer. 1.4.1 (version code 7) was never put on the closed track; **1.4.2** (2026-12-09: category icons, multi-select filters, "Show archived" fix, F6, name capitals, P8 permissions) verified on the S25 from Internal (P8 permissions confirmed in Play Console) and **sent for review on the closed track on 2026-12-09** as the mid-test update. Keep feedback notes for the production questionnaire.
 
 How to tell a release is approved: Publishing overview lists nothing "In review" (just "Last published on …"), and the track's Releases tab shows "Available to selected testers". Don't wait for an email.
 
@@ -33,6 +33,8 @@ The Play Console Dashboard tracks progress against these steps under "Closed tes
 | Production | Everyone on the Play Store | Yes | — |
 
 Internal testing stays useful for checking each new build on your own device before promoting it.
+
+**If your phone doesn't get a new Internal build** (seen 2026-12-09: the S25 stayed on 1.4.0 / version code 6 while 1.4.1 and 1.4.2 were on Internal): being on the internal tester list isn't enough, the account must also **accept the internal invite**. Internal testing → Testers → "How testers join your test" → Copy link (`play.google.com/apps/internaltest/…`), open it on the phone with the Play Store's account, accept. What finally worked: uninstall Everly, accept the invite, clear the Play Store cache (Settings → Apps → Google Play Store → Storage), install again. When you're in several tracks, Play gives you the highest version code among them. Check the installed version in Settings → Apps → Everly (or `adb shell dumpsys package com.alebonatti.everly | grep version`).
 
 ## 3. Setting up the closed test
 
