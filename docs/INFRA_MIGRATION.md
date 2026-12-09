@@ -12,7 +12,7 @@ Analysis of the request "move everything off Supabase/Vercel free tiers onto Ren
 | Postgres | **Supabase** | Free | All data (users, items, categories) | **Yes**: free projects pause after ~1 week without activity; restoring is manual from the dashboard |
 | Image storage | **Supabase Storage** | Free (same project) | Item pictures, bucket `item-images` (public URLs) | Same project, so it pauses with it |
 | Web app (`apps/web`, Vite SPA) | **Vercel** | Hobby (free) | Static files only | **No**: static hosting is served from a CDN and doesn't sleep |
-| Email | SMTP (Mailtrap credentials; port 2525 on Render) | — | Verification and reset emails | No |
+| Email | SMTP: Hostinger mailbox on `everlylist.com` in production (Render env `SMTP_*`, `EMAIL_FROM`); Mailtrap sandbox for local dev only | — | Verification and reset emails | No |
 
 **What this means:** the stops users actually notice are mostly **Render's** free API sleeping, which also affects the web app because the web app calls the API. Supabase pausing is rarer (one week idle) but worse when it happens: everything is down until someone restores the project by hand. **Vercel isn't causing any stops.**
 
@@ -55,7 +55,7 @@ Fixes the main source of sleeps for both the mobile and web apps. Already decide
 
 1. Render dashboard → the API service → check the current instance type.
 2. If it's Free, change it to **Starter** (Settings → Instance type). No code, environment or CI changes are needed.
-3. Optional clean-up: Render's paid tier no longer blocks SMTP port 587, but `2525` keeps working, so leave it as is.
+3. ~~Optional clean-up of the SMTP port~~: production now sends through Hostinger SMTP (2026-12), not Mailtrap. If emails stop arriving, check Render's logs for `sendMail` errors; a wrong `SMTP_PASS` fails silently for users (seen 2026-12-08).
 
 ### Phase 2: Keep Supabase from pausing (do now) — free
 With real testers using the app, daily traffic should keep the project awake on its own. Add a safety net for quiet weeks:

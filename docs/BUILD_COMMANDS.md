@@ -135,9 +135,11 @@ One-time setup (and again whenever `android/` is deleted or regenerated):
 ```bash
 APP_VARIANT=development npx expo prebuild --platform android   # no --clean: keeps the debug keystore and its registered SHA-1
 ```
+**After changing `app.config.js` (permissions, plugins, version)**, re-run that same prebuild command before `npm run android:dev`: `expo run:android` reuses an existing `android/` folder and doesn't pick up the change (seen 2026-12-08: the build kept the old permissions and version 1.3.0). Check the installed version in Settings → Apps → Everly (Dev). Close any running emulator first, or the build may install there instead of the phone.
+
 Then day to day:
 ```bash
-npm run android:dev    # = APP_VARIANT=development expo run:android --device
+npm run android:dev    # = APP_VARIANT=development expo run:android --device; forwards 8081 only: run `adb reverse tcp:3000 tcp:3000` for the API
 npm run dev:phone      # later sessions, while the dev app is still installed (see below)
 ```
 
@@ -220,6 +222,18 @@ eas submit --platform android --profile production   # upload the AAB to Play Co
 ```
 
 Build both platforms at once with `--platform all`.
+
+### Release checklist (Git Flow, done in GitKraken)
+
+1. Finish the feature into `develop`, then start `release/x.y.z` from `develop`.
+2. On the release branch, bump the version in `app.config.js`, `package.json` and `package-lock.json` (`npm version x.y.z --no-git-tag-version` does both npm files), commit.
+3. Finish the release: merges into `main` and `develop`, creates the tag `x.y.z`.
+4. Push `main` and `develop`.
+5. **Push the tag**: GitKraken doesn't push tags with branches. Left panel → Tags → right-click `x.y.z` → Push to origin. (CLI: `git push origin --tags`.)
+6. **Delete `release/x.y.z` on GitHub** if it was pushed: finishing deletes only the local branch. Right-click it under origin → Delete.
+7. If the release needs a new API, merge and deploy `everly` first.
+8. `eas build --platform android --profile production`, then `eas submit --platform android --profile production`.
+9. Play Console: release on Internal testing, check on the S25, then add the same build to the closed track (Add from library).
 
 ## Linting and type-checking (no build needed)
 

@@ -63,14 +63,15 @@ Status legend: 🔴 open · 🟡 in progress · ✅ done
 
 Dev-only note: a dev build stuck on the splash screen means Metro is unreachable (port 8081 not forwarded), which can't be handled in app code. See `docs/BUILD_COMMANDS.md` → "Phone over USB: port forwarding".
 
-### F5. Web: can't add a picture to a new item until it's saved 🔴
+### F5. Web: can't add a picture to a new item until it's saved ✅
+**Done (2026-12-08):** the picked picture is kept with a preview and uploaded right after the item is created; if the upload fails the modal switches to the saved item with a retry message. Deployed (web only, no API change).
 **Repo:** `everly` (web), `apps/web/src/components/ItemModal.tsx`.
 **Problem:** when creating an item, the picture area only says "Save the item first to add a photo": the upload needs the item's ID (`POST /items/:id/image`), which doesn't exist yet. The mobile app already lets you pick a picture on the first save.
 **Approach:** same as mobile: let the user pick a picture in the create form and keep it in the form's state (with a local preview); on Save, create the item, then upload the picture to the new item's ID. If the upload fails, the item is still saved: show an error and leave the modal on the saved item so the user can retry. No API change.
 
 
 ### F6. An item's location can't be removed ✅
-**Release:** 1.4.1
+**Release:** 1.4.1 (2026-12-07; API deployed first)
 **Done:** shared schema `.nullish()` on `description`, `latitude`, `longitude`, `locationLabel` (null = clear, missing = unchanged; API test added). Mobile: ⓧ clear button in the Location field, empty location/description saved as null (also fixes old coordinates kept with new unmatched text; the description couldn't be cleared either). Web: "Remove pin" link under the map; also fixed the Category/Importance label spacing (`<legend>` ignores flex gap).
 **Repos:** `everly` (shared schema) + `everly-mobile` + web.
 **Problem:** clearing the Location field when editing doesn't remove the saved location. The update only changes fields that are sent, and the schema doesn't accept `null` for `latitude`, `longitude` and `locationLabel` (`updateItemInputSchema` is `createItemInputSchema.partial()`), so there's no way to say "remove it".
@@ -130,15 +131,17 @@ Dev-only note: a dev build stuck on the splash screen means Metro is unreachable
 - **Spinner:** a small `ActivityIndicator` at the right of the field while waiting for the debounce (`search !== debouncedSearch`) or while the query is fetching (`isFetching`).
 - **Clear button:** an `Ionicons` `close-circle` at the right when `search` isn't empty. It sets `search` to `""`. The spinner replaces it while loading.
 
-### P7. Hosting: remove free-tier sleeps 🔴
+### P7. Hosting: remove free-tier sleeps ✅
+**Done:** nothing sleeps any more: Render API on a paid plan (2026-12-02), Supabase removed with the cutover (P12, 2026-12-03), Vercel doesn't sleep.
 **Release:** before the Play production launch.
 See `docs/INFRA_MIGRATION.md` for the analysis and the step-by-step plan. In short:
 - the Render API is already on a paid plan (confirmed 2026-12-02), so it doesn't sleep;
 - the remaining risk is Supabase pausing after a week without activity;
 - Vercel doesn't sleep.
 
-### P8. Remove Android permissions Everly doesn't need 🔴
-**Release:** 1.4.0 or later.
+### P8. Remove Android permissions Everly doesn't need ✅
+**Release:** next build after 1.4.1.
+**Done (2026-12-08):** `android.blockedPermissions` in `app.config.js` now blocks `SYSTEM_ALERT_WINDOW` and `VIBRATE` (Expo template), `USE_BIOMETRIC`/`USE_FINGERPRINT` (`expo-secure-store`, biometrics not used), `RECEIVE_BOOT_COMPLETED`/`FOREGROUND_SERVICE` (WorkManager via `react-native-maps`, only for cached custom tiles). Kept: `CAMERA` (Take photo), `WAKE_LOCK`, `ACCESS_NETWORK_STATE`. Verified on the S25 dev build (login persists, camera + library, map + pin). Dev builds still show `SYSTEM_ALERT_WINDOW` from the debug-only manifest; Play builds don't. To confirm on the next Play build's permission list.
 Build 4/5 also request `SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `USE_BIOMETRIC` / `USE_FINGERPRINT`, probably added by libraries. Block the ones you've confirmed aren't needed via `android.blockedPermissions` in `app.config.js` (same mechanism as `ACCESS_FINE_LOCATION` in 1.3.0), then test login, photos and maps from a Play install.
 
 ### P9. Welcome screen before login/registration ✅
@@ -180,11 +183,37 @@ See `docs/INFRA_MIGRATION.md`.
 
 ## Ideas
 
+### I7. Item reminders (mobile only) — needs analysis
+**What:** on each item, the user can set a reminder: **one-off** (e.g. "remind me on 24-12-2026") or **repeating** (e.g. "every two weeks"). The notification appears on the phone; tapping it opens the item.
+**Main decision: local vs server push.**
+- **Local scheduled notifications** (`expo-notifications`, scheduled by the app on the device): no server, no push service, free, works offline. Fits user-chosen dates/intervals well. Downside: reminders live on that phone only (lost on reinstall/new phone unless also saved in the API and re-scheduled at login).
+- **Server push** (push tokens + a scheduler on the API + Expo Push Service/FCM): survives reinstalls and could notify on other events, but needs a job runner on Render, token storage, and more moving parts.
+- Likely start: local notifications, with the reminder settings saved on the item in the API so they can be re-scheduled.
+**Open questions:**
+- Android 13+ asks for the notification permission at runtime: when to ask (first time a reminder is set).
+- `expo-notifications` adds permissions, likely including `RECEIVE_BOOT_COMPLETED` (re-schedule after a reboot), which P8 just blocked: it has to be unblocked for this.
+- Exact-time alarms are restricted on Android 14 / Play policy; date reminders probably don't need minute precision.
+- Repeat options to offer (daily / weekly / every N weeks / monthly) and what `expo-notifications` triggers support.
+- Data model: fields on `items` or a separate `reminders` table (shared schema, migration, web shows them read-only or not at all?).
+- Store listing / Data safety: local notifications don't change Data safety; server push would add a device identifier.
+
+### I8. Error notifications in a Slack channel — needs analysis
+**What:** errors are posted to a dedicated Slack channel, so problems are noticed without reading Render logs (e.g. the SMTP password issue of 2026-12-08).
+**Options:**
+- **API only, Slack incoming webhook:** Fastify's error handler (and failures like `sendEmail`) posts a short message to a webhook URL. Free (Slack free workspace + incoming webhook), small change, webhook URL as a Render env var (secret).
+- **Mobile and web errors too:** either send them to a small API endpoint that forwards to Slack, or use an error tracker (e.g. Sentry: free tier, Slack integration; check which plan includes Slack before choosing).
+**Open questions / prerequisites:**
+- Slack workspace + channel + incoming webhook (free).
+- Throttling: an error loop could flood the channel and hit Slack's rate limit (~1 message/second per webhook); group or limit repeats.
+- Privacy: never post passwords, tokens or item content; user ID and route are enough.
+- Which errors: 5xx and failed emails/uploads yes; 4xx (validation, wrong password) no.
+
 ### I6. Onboarding carousel
 2–4 swipeable intro cards on first launch (one benefit each, Skip button), stored as "seen" on the device. Only worth it if testers still find the app unclear after P9 and P10.
 
 
-### I1. Category-specific icons
+### I1. Category-specific icons ✅
+**Done (2026-12-09, 1.4.2):** nullable `categories.icon` (14 keys + default price tag; existing categories stay null), icon picker on web and mobile, icons in category lists, chips and pictureless item cards; mobile cards show an icon badge instead of the category name. Starter categories: Food → food, Travel → travel, Free time → landscape. Same release: "Show archived" now shows active + archived (API), mobile category filter as multi-select chips, filters panel clears the bottom bar, capitals on name/title fields.
 Each category gets its own icon (e.g. fork & knife for restaurants, plane for travel), shown in place of P4's generic icon. Needs:
 - an `icon` column on `categories` (DB migration);
 - API and shared-schema changes;

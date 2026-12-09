@@ -12,6 +12,8 @@ import { colors } from "../src/lib/theme";
 import { useDebouncedValue } from "../src/lib/useDebouncedValue";
 import { CategoryLabel, categoryBgTint } from "../src/components/CategoryLabel";
 import { PrimaryButton } from "../src/components/PrimaryButton";
+import { CategoryChip } from "../src/components/CategoryChip";
+import { categoryIconName } from "../src/lib/categoryIcons";
 
 /** Category colour at ~60% opacity for the no-picture placeholder icon; muted grey without a category. */
 function placeholderIconColor(category: Category | undefined): string {
@@ -38,13 +40,15 @@ function ItemListCard({ item, category, onToggleArchive, onPress }: { item: Item
         <TouchableOpacity onPress={onPress} className="flex-row gap-3 rounded-xl border border-border bg-elevated p-2.5">
             <View className="h-24 w-24 overflow-hidden rounded-lg">
                 {item.imageUrl ? (
-                    <Image source={{ uri: item.imageUrl }} className="h-full w-full" />
+                    <>
+                        <Image source={{ uri: item.imageUrl }} className="h-full w-full" />
+                        <CategoryLabel icon={category?.icon} color={category?.color} variant="list" />
+                    </>
                 ) : (
-                    <View className="h-full w-full items-center justify-center pt-6" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
-                        <Ionicons name="image-outline" size={28} color={placeholderIconColor(category)} />
+                    <View className="h-full w-full items-center justify-center" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
+                        <Ionicons name={categoryIconName(category?.icon)} size={32} color={placeholderIconColor(category)} />
                     </View>
                 )}
-                <CategoryLabel name={category?.name} color={category?.color} variant="list" />
             </View>
 
             <View className="flex-1 justify-center gap-1">
@@ -72,13 +76,15 @@ function ItemGridCard({ item, category, onToggleArchive, onPress }: { item: Item
         <TouchableOpacity onPress={onPress} className="flex-1 overflow-hidden rounded-xl border border-border bg-elevated">
             <View className="aspect-square w-full">
                 {item.imageUrl ? (
-                    <Image source={{ uri: item.imageUrl }} className="h-full w-full" />
+                    <>
+                        <Image source={{ uri: item.imageUrl }} className="h-full w-full" />
+                        <CategoryLabel icon={category?.icon} color={category?.color} variant="grid" />
+                    </>
                 ) : (
-                    <View className="h-full w-full items-center justify-center pt-8" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
-                        <Ionicons name="image-outline" size={40} color={placeholderIconColor(category)} />
+                    <View className="h-full w-full items-center justify-center" style={{ backgroundColor: categoryBgTint(category?.color ?? "") }}>
+                        <Ionicons name={categoryIconName(category?.icon)} size={44} color={placeholderIconColor(category)} />
                     </View>
                 )}
-                <CategoryLabel name={category?.name} color={category?.color} variant="grid" />
             </View>
             <View className="gap-1 p-2.5">
                 <Text numberOfLines={1} className="text-sm font-semibold text-emphasis">
@@ -261,7 +267,7 @@ export default function Index() {
 
             <Modal visible={isFilterModalOpen} transparent animationType="fade" onRequestClose={() => setIsFilterModalOpen(false)}>
                 <TouchableOpacity activeOpacity={1} onPress={() => setIsFilterModalOpen(false)} className="flex-1 justify-end bg-black/50">
-                    <TouchableOpacity activeOpacity={1} className="gap-4 rounded-t-2xl bg-elevated px-4 pb-9 pt-5">
+                    <TouchableOpacity activeOpacity={1} className="gap-4 rounded-t-2xl bg-elevated px-4 pt-5" style={{ paddingBottom: insets.bottom + 24 }}>
                         <View className="flex-row items-center justify-between">
                             <Text className="text-base font-bold text-emphasis">Filters</Text>
                             <TouchableOpacity onPress={() => setIsFilterModalOpen(false)}>
@@ -269,21 +275,14 @@ export default function Index() {
                             </TouchableOpacity>
                         </View>
 
-                        <View className="gap-1">
-                            <Text className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">Categories</Text>
-                            <TouchableOpacity onPress={() => setSelectedCategoryIds([])} className="flex-row items-center gap-2.5 py-2">
-                                <Text className={selectedCategoryIds.length === 0 ? "text-accent" : "text-muted"}>{selectedCategoryIds.length === 0 ? "✓" : "○"}</Text>
-                                <Text className="text-primary">All categories</Text>
-                            </TouchableOpacity>
-                            {(categoriesQuery.data ?? []).map((category) => {
-                                const active = selectedCategoryIds.includes(category.id);
-                                return (
-                                    <TouchableOpacity key={category.id} onPress={() => toggleCategoryFilter(category.id)} className="flex-row items-center gap-2.5 py-2">
-                                        <Text className={active ? "text-accent" : "text-muted"}>{active ? "✓" : "○"}</Text>
-                                        <Text className=" text-primary">{category.name}</Text>
-                                    </TouchableOpacity>
-                                );
-                            })}
+                        <View className="gap-2">
+                            <Text className="text-[11px] font-semibold uppercase tracking-wide text-muted">Categories (tap several to combine)</Text>
+                            <View className="flex-row flex-wrap gap-2">
+                                <CategoryChip label="All" color={colors.accent} active={selectedCategoryIds.length === 0} onPress={() => setSelectedCategoryIds([])} />
+                                {(categoriesQuery.data ?? []).map((category) => (
+                                    <CategoryChip key={category.id} label={category.name} color={category.color} icon={category.icon} active={selectedCategoryIds.includes(category.id)} onPress={() => toggleCategoryFilter(category.id)} />
+                                ))}
+                            </View>
                         </View>
 
                         <View className="flex-row items-center justify-between border-t border-border pt-3.5">

@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { FlatList, Text, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { fetchCategories } from "../../src/lib/api/categories";
+import { categoryIconName } from "../../src/lib/categoryIcons";
 
 export default function CategoriesScreen() {
     const router = useRouter();
@@ -29,7 +31,7 @@ export default function CategoriesScreen() {
                 contentContainerClassName="gap-2.5 px-4 pb-10"
                 renderItem={({ item: category }) => (
                     <TouchableOpacity onPress={() => router.push(`/category/${category.id}`)} className="flex-row items-center gap-3 rounded-[11px] border border-border bg-elevated px-3.5 py-[13px]">
-                        <View className="h-4 w-4 rounded" style={{ backgroundColor: category.color }} />
+                        <Ionicons name={categoryIconName(category.icon)} size={20} color={category.color} />
                         <Text className="flex-1 text-[15px] font-semibold text-emphasis">{category.name}</Text>
                         <Text className="text-muted">›</Text>
                     </TouchableOpacity>

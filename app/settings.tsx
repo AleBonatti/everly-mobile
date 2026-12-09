@@ -130,7 +130,7 @@ export default function SettingsScreen() {
 
                         <View className="gap-1.5">
                             <Text className="text-[13px] font-semibold text-muted">Name</Text>
-                            <FormInput value={name} onChangeText={setName} maxLength={100} placeholder="Your name" />
+                            <FormInput value={name} onChangeText={setName} maxLength={100} placeholder="Your name" autoCapitalize="words" />
                         </View>
 
                         {nameError ? <Text className="text-xs text-red-400">{nameError}</Text> : null}

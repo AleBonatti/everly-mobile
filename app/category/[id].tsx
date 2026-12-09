@@ -4,10 +4,12 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { z } from "zod";
 import { createCategory, deleteCategory, updateCategory } from "../../src/lib/api/categories";
 import { ApiError } from "../../src/lib/api/client";
-import { CATEGORY_COLORS, type Category } from "../../src/lib/api/schemas";
+import { CATEGORY_COLORS, CATEGORY_ICONS, type Category } from "../../src/lib/api/schemas";
+import { categoryIconName } from "../../src/lib/categoryIcons";
 import { withMinDelay } from "../../src/lib/withMinDelay";
 import { FormInput } from "../../src/components/FormInput";
 import { colors } from "../../src/lib/theme";
@@ -16,6 +18,7 @@ import { CategoryChip } from "../../src/components/CategoryChip";
 const formSchema = z.object({
     name: z.string().min(1, "Name is required").max(50),
     color: z.enum(CATEGORY_COLORS),
+    icon: z.enum(CATEGORY_ICONS).nullable(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -51,11 +54,13 @@ export default function CategoryEditScreen() {
         defaultValues: {
             name: existingCategory?.name ?? "",
             color: existingCategory?.color ?? CATEGORY_COLORS[0],
+            icon: existingCategory?.icon ?? null,
         },
     });
 
     const previewName = watch("name");
     const previewColor = watch("color");
+    const previewIcon = watch("icon");
 
     async function onSubmit(values: FormValues) {
         setIsSaving(true);
@@ -116,7 +121,7 @@ export default function CategoryEditScreen() {
             <ScrollView className="flex-1 px-4" contentContainerClassName="gap-4 pb-10">
                 <View className="gap-1.5">
                     <Text className="text-[13px] font-semibold text-muted">Name</Text>
-                    <Controller control={control} name="name" render={({ field: { value, onChange } }) => <FormInput value={value} onChangeText={onChange} placeholder="e.g. Restaurants" maxLength={50} />} />
+                    <Controller control={control} name="name" render={({ field: { value, onChange } }) => <FormInput value={value} onChangeText={onChange} placeholder="e.g. Restaurants" maxLength={50} autoCapitalize="sentences" />} />
                     {errors.name ? <Text className="text-xs text-red-400">{errors.name.message}</Text> : null}
                 </View>
 
@@ -135,10 +140,39 @@ export default function CategoryEditScreen() {
                     />
                 </View>
 
+                <View className="gap-2">
+                    <Text className="text-[13px] font-semibold text-muted">Icon</Text>
+                    <Controller
+                        control={control}
+                        name="icon"
+                        render={({ field: { value, onChange } }) => (
+                            <View className="flex-row flex-wrap gap-2.5">
+                                {/* null first: the default icon. */}
+                                {[null, ...CATEGORY_ICONS].map((icon) => {
+                                    const isActive = value === icon;
+                                    return (
+                                        <TouchableOpacity
+                                            key={icon ?? "default"}
+                                            onPress={() => onChange(icon)}
+                                            accessibilityRole="button"
+                                            accessibilityLabel={icon ? `Icon ${icon}` : "Default icon"}
+                                            accessibilityState={{ selected: isActive }}
+                                            className={`h-11 w-11 items-center justify-center rounded-lg border-2 ${isActive ? "" : "border-transparent bg-elevated"}`}
+                                            style={isActive ? { backgroundColor: `${previewColor}33`, borderColor: previewColor } : undefined}
+                                        >
+                                            <Ionicons name={categoryIconName(icon)} size={22} color={isActive ? previewColor : colors.textMuted} />
+                                        </TouchableOpacity>
+                                    );
+                                })}
+                            </View>
+                        )}
+                    />
+                </View>
+
                 {previewName ? (
                     <View className="gap-2">
                         <Text className="text-[13px] font-semibold text-muted">Preview</Text>
-                        <CategoryChip label={previewName} color={previewColor} active onPress={() => {}} />
+                        <CategoryChip label={previewName} color={previewColor} icon={previewIcon} active onPress={() => {}} />
                     </View>
                 ) : null}
 
