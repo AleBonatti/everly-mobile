@@ -179,6 +179,14 @@ See `docs/INFRA_MIGRATION.md`.
 **Where:** new `src/components/PasswordInput.tsx`; used in `app/(auth)/login.tsx`, `register.tsx`, `forgot-password.tsx` (if it has password fields) and `app/settings.tsx` (change password, delete account).
 **Approach:** a thin wrapper around `FormInput` with `secureTextEntry` toggled by an Ionicons `eye-outline` / `eye-off-outline` button inside the field (with an accessibility label). Same props as `FormInput`, so screens just swap the component. Consider the same on the web (`everly`, `TextField`).
 
+### P14. Enable R8 (code shrinking and obfuscation) in release builds 🔴
+**Release:** after production access, as its own release. Not during the closed test.
+**Why:** Play Console flags the 1.4.2 bundle with "DEX code optimization: Low" and "Obfuscation: 1%". R8 is off (`android/app/build.gradle`: `enableMinifyInReleaseBuilds` defaults to `false`). Not blocking: these are warnings, and the app logic is in the Hermes JS bundle, which R8 doesn't touch.
+**Approach:** add the `expo-build-properties` plugin in `app.config.js` with `android.enableMinifyInReleaseBuilds: true` (optionally `enableShrinkResourcesInReleaseBuilds: true`), check the option names in the SDK 57 docs, then build.
+**Risks / extra steps:**
+- R8 can strip classes that native modules load by reflection (maps, secure-store…), which crashes only release builds. Do a full test pass on an Internal build, and add keep rules to `proguard-rules.pro` if needed.
+- Upload each build's `mapping.txt` to Play Console (App bundle explorer → the version → Downloads), or crash stack traces stay obfuscated.
+
 ---
 
 ## Ideas

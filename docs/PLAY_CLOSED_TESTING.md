@@ -125,7 +125,7 @@ With 15–20 testers, a few dropping out still leaves 12 or more who've been in 
 **What Play Console shows:**
 
 - **Dashboard → Production section**:
-  - "Have at least 12 testers opted-in to your closed test": the **current number** of opted-in testers.
+  - "Have at least 12 testers opted-in to your closed test": shows the current number of opted-in testers **only while it's below 12** (seen: "1 tester…", later "11"). At 12 or more the line is just **struck out**, with no number, so you can't see how big your buffer is.
   - "Run your closed test with at least 12 testers, for at least 14 days": **how many of the 14 days** have passed with at least 12 opted in.
 
   These are the numbers Google uses to decide whether you can apply, so they're the ones to watch.
