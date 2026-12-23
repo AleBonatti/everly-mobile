@@ -4,7 +4,9 @@ How the closed-testing requirement works for this app, and how to find the teste
 
 Google Play Console's UI moves around from time to time — menu names below are what it showed in December 2026.
 
-**Status (2026-12-08):** closed test live since 2026-12-04 (1.4.0, version code 6), testers via the Google Group `everly-testers@googlegroups.com`. **12 testers opted in as of 2026-12-08**: earliest possible end of the 14 days around 2026-12-22, if nobody drops out. Still recruiting a few more as a buffer. 1.4.1 (version code 7) was never put on the closed track; **1.4.2** (2026-12-09: category icons, multi-select filters, "Show archived" fix, F6, name capitals, P8 permissions) verified on the S25 from Internal (P8 permissions confirmed in Play Console) and **sent for review on the closed track on 2026-12-09** as the mid-test update. Keep feedback notes for the production questionnaire.
+**Status (2026-12-23):** the 14 days with at least 12 opted-in testers are complete, and the **application for production access was submitted on 2026-12-23**. Waiting for Google's decision. If approved, create a Production release reusing the 1.4.2 bundle with a staged rollout. If refused, follow the rejection email, which usually asks for another 14 days of closed testing (section 9).
+
+Earlier: closed test live since 2026-12-04 (1.4.0, version code 6), testers via the Google Group `everly-testers@googlegroups.com`. 12 testers opted in on 2026-12-08. The count briefly dropped to 11 on 2026-12-10 (another tester left) and then went back to 12 or more. 1.4.1 (version code 7) was never put on the closed track; **1.4.2** (2026-12-09: category icons, multi-select filters, "Show archived" fix, F6, name capitals, P8 permissions) verified on the S25 from Internal (P8 permissions confirmed in Play Console) and **sent for review on the closed track on 2026-12-09** as the mid-test update. Keep feedback notes for the production questionnaire.
 
 How to tell a release is approved: Publishing overview lists nothing "In review" (just "Last published on …"), and the track's Releases tab shows "Available to selected testers". Don't wait for an email.
 
@@ -159,7 +161,18 @@ When the Dashboard shows both closed-test requirements met, an **Apply for produ
 - What feedback you received and what changes you made.
 - Whether the app is ready for production, and who it's for.
 
-Answer honestly and specifically. Google's review of the application usually takes a few days. After approval, create a Production release (reusing the latest tested bundle), ideally with a staged rollout.
+The questions Everly actually got (2026-12-23), each answer **limited to 300 characters**:
+- How you recruited testers; how engaged they were.
+- "What feedback did you get and what did you change?"
+- Who the app is for; "Describe how your app provides value to users".
+- "What changes did you make to your app based on what you learned during your closed test?"
+- "How did you decide that your app is ready for production?"
+
+Several questions overlap, so split them: the feedback question covers what testers reported, and the changes question covers what you shipped (the mid-test update). Before claiming "no crashes", check Android vitals → Crashes and ANRs.
+
+Answer honestly and specifically: only say a change came from tester feedback if it did. Google's review of the application usually takes a few days. After approval, create a Production release (reusing the latest tested bundle), ideally with a staged rollout.
+
+**If the application is refused:** developer reports (not Google's docs) say the rejection email usually asks for another 14 days of closed testing. There's no appeal. The track, the Group and the testers carry over, so nothing needs setting up again. The usual reason is low engagement, so ask testers to actually use the app during the extra days.
 
 Before going to Production, check:
 - **Demo account:** Play Console → Policy and programs → App content → **Sign-in details** (formerly "App access"). The demo account listed there must exist in the production database and log in. Recreated on 2026-12-03 after the move to Render; don't change its password without updating the form.
