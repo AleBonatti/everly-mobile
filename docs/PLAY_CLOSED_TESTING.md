@@ -4,7 +4,7 @@ How the closed-testing requirement works for this app, and how to find the teste
 
 Google Play Console's UI moves around from time to time — menu names below are what it showed in December 2026.
 
-**Status (2026-12-23):** the 14 days with at least 12 opted-in testers are complete, and the **application for production access was submitted on 2026-12-23**. Waiting for Google's decision. If approved, create a Production release reusing the 1.4.2 bundle with a staged rollout. If refused, follow the rejection email, which usually asks for another 14 days of closed testing (section 9).
+**Status (2026-12-25):** **production access granted** (email, 2026-12-25; applied 2026-12-23 after 14 days with 12+ testers). Production release **1.4.2** (the bundle tested on the closed track) sent for review as a **full rollout** (100%, no staged rollout: no existing users to protect). Next: wait for review in Publishing overview, then check Android vitals. Closed testing is now optional; new releases go Internal → Production.
 
 Earlier: closed test live since 2026-12-04 (1.4.0, version code 6), testers via the Google Group `everly-testers@googlegroups.com`. 12 testers opted in on 2026-12-08. The count briefly dropped to 11 on 2026-12-10 (another tester left) and then went back to 12 or more. 1.4.1 (version code 7) was never put on the closed track; **1.4.2** (2026-12-09: category icons, multi-select filters, "Show archived" fix, F6, name capitals, P8 permissions) verified on the S25 from Internal (P8 permissions confirmed in Play Console) and **sent for review on the closed track on 2026-12-09** as the mid-test update. Keep feedback notes for the production questionnaire.
 
